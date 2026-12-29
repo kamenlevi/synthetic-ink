@@ -6,36 +6,252 @@
 
 | | Test | Kind | Outcome |
 |---|---|---|---|
-| 3.1 | [Painted letters teach a reader a little](#paint-teaches-faint-marks) | teaching test | worked in part |
-| 3.2 | [Real letters teach far more than paint](#real-letters-beat-paint) | teaching test | worked |
-| 3.3 | [More paint helps, then stops](#paint-dose-curve) | teaching test | worked in part |
-| 3.4 | [Paint on top of 40 real letters](#paint-and-real-letters-together) | teaching test | not shown |
-| 3.5 | [Ink pooled in fibre gaps teaches less](#ink-pooling-in-fibre-gaps) | teaching test | did not work |
-| 3.6 | [Painted neighbour ink around each letter](#ring-of-ink-around-letters) | teaching test | not shown |
-| 3.7 | [Tuning how bright each painted letter is](#brightness-dial-for-paint) | calculated ink | not shown |
-| 3.8 | [A Paris 4 test bench for painted ink](#paris4-test-places) | measuring tool | worked |
-| 3.9 | [Painted letter outlines repeat far too often](#painted-letter-outlines-repeat) | what ink does | worked |
-| 3.10 | [A more varied painter taught no better](#more-varied-painter-teaching) | teaching test | not shown |
-| 3.11 | [New painter dials: warp, depth, strength, texture](#extra-painter-dials-v3) | calculated ink | did not work |
-| 3.12 | [Can a classifier tell painted from real ink?](#painted-against-real-discrimination) | measuring tool | worked |
-| 3.13 | [What the scanner does to thin ink](#scanner-physics-for-thin-ink) | what ink does | not shown |
-| 3.14 | [Clear real ink has finer grain than paint](#clear-ink-has-fine-grain) | what ink does | worked in part |
-| 3.15 | [A quick screen for paints ranked backwards](#fast-screen-for-paints) | measuring tool | did not work |
-| 3.16 | [Painter versions that change one thing](#one-change-painter-rounds) | calculated ink | not shown |
-| 3.17 | [Whole pages of letters with the look of clear ink](#whole-letter-pages-and-clear-ink-look) | calculated ink | not shown |
-| 3.18 | [Brightness targets for painting on PHerc 0211](#painting-targets-for-0211) | calculated ink | built, never tested |
-| 3.19 | [The same paint test with the halves exchanged](#the-mirror-test-kit) | measuring tool | built, never tested |
-| 3.20 | [Measuring faint ink strength without any labels](#ink-strength-without-labels) | measuring tool | not shown |
-| 3.21 | [Thirty thousand made-up Greek stroke pieces](#made-up-greek-strokes) | calculated ink | built, never tested |
-| 3.22 | [Paint with the look of clear ink taught better](#letters-with-the-look-of-clear-ink) | teaching test | worked |
+| 3.1 | [Fine detail under letters against bare papyrus](#real-ink-fine-texture-against-bare) | what ink does | not shown |
+| 3.2 | [Six kinds of paint added to real lessons](#paint-added-to-real-lessons) | mixed ink | not shown |
+| 3.3 | [Paint with real ink's measured edge and structure](#paint-with-measured-edge) | mixed ink | not shown |
+| 3.4 | [The bench missed a halving of real ink](#halving-real-letters-not-seen) | teaching test | not shown |
+| 3.5 | [A painter trained against critics did not converge](#generator-judged-by-fresh-critic) | learned painter | did not work |
+| 3.6 | [Does ink raise or thicken the surface?](#does-real-ink-shift-the-surface) | what ink does | test was faulty |
+| 3.7 | [Does ink's grain follow the papyrus below?](#ink-texture-couples-to-papyrus) | what ink does | test was faulty |
+| 3.8 | [A shared graphics card changed reader scores](#scores-changed-when-gpu-was-shared) | measuring tool | worked |
+| 3.9 | [Painted letters teach a reader a little](#paint-teaches-faint-marks) | teaching test | worked in part |
+| 3.10 | [Real letters teach far more than paint](#real-letters-beat-paint) | teaching test | worked |
+| 3.11 | [Painted neighbour ink around each letter](#ring-of-ink-around-letters) | teaching test | not shown |
+| 3.12 | [Tuning how bright each painted letter is](#brightness-dial-for-paint) | calculated ink | not shown |
+| 3.13 | [A Paris 4 test bench for painted ink](#paris4-test-places) | measuring tool | worked |
+| 3.14 | [Brightness targets for painting on PHerc 0211](#painting-targets-for-0211) | calculated ink | built, never tested |
+| 3.15 | [The same paint test with the halves exchanged](#the-mirror-test-kit) | measuring tool | built, never tested |
+| 3.16 | [Comparing added grey of ink and paint](#difference-check-real-against-paint-grey) | measuring tool | test was faulty |
+| 3.17 | [Letter-to-letter brightness spread looked like noise](#letter-brightness-spread-is-noise) | measuring tool | not shown |
+| 3.18 | [Paint on top of 40 real letters](#paint-and-real-letters-together) | teaching test | not shown |
+| 3.19 | [Painted letter outlines repeat far too often](#painted-letter-outlines-repeat) | what ink does | worked |
+| 3.20 | [A more varied painter taught no better](#more-varied-painter-teaching) | teaching test | not shown |
+| 3.21 | [What the scanner does to thin ink](#scanner-physics-for-thin-ink) | what ink does | not shown |
+| 3.22 | [Measuring faint ink strength without any labels](#ink-strength-without-labels) | measuring tool | not shown |
+| 3.23 | [More paint helps, then stops](#paint-dose-curve) | teaching test | worked in part |
+| 3.24 | [Ink pooled in fibre gaps teaches less](#ink-pooling-in-fibre-gaps) | teaching test | did not work |
+| 3.25 | [New painter dials: warp, depth, strength, texture](#extra-painter-dials-v3) | calculated ink | did not work |
+| 3.26 | [Can a classifier tell painted from real ink?](#painted-against-real-discrimination) | measuring tool | worked |
+| 3.27 | [Clear real ink has finer grain than paint](#clear-ink-has-fine-grain) | what ink does | worked in part |
+| 3.28 | [A quick screen for paints ranked backwards](#fast-screen-for-paints) | measuring tool | did not work |
+| 3.29 | [Painter versions that change one thing](#one-change-painter-rounds) | calculated ink | not shown |
+| 3.30 | [Whole pages of letters with the look of clear ink](#whole-letter-pages-and-clear-ink-look) | calculated ink | not shown |
+| 3.31 | [Thirty thousand made-up Greek stroke pieces](#made-up-greek-strokes) | calculated ink | built, never tested |
+| 3.32 | [Paint with the look of clear ink taught better](#letters-with-the-look-of-clear-ink) | teaching test | worked |
 
 The programs lie in `programs/` (those named below, and what they import) and `more-programs/` (all others of these days). They are our working files with paths and names of people taken out, so they show how a thing was done but don't run as they stand.
 
 ---
 
+<a id="real-ink-fine-texture-against-bare"></a>
+
+## 3.1 Fine detail under letters against bare papyrus
+
+*What ink does · 17 December 2026 · not shown · counted once*
+
+**We asked:** Does real ink change the fine texture of the papyrus under it, compared with bare papyrus nearby?
+
+**What we did:** Fine and middle texture bands under 1,923 labelled letters were compared with bare spots, with damped and sham controls.
+
+**What came out:** On PHerc 0814 the fine band was .894 [.753, 1.061] of matched bare papyrus (1 = no change): not shown. The planted damping was seen (.910), so only a damping of about that size was in reach.
+
+**Numbers:**
+
+- Fine band under letters, share of bare: **.894** [.753,1.061]
+- Planted damping control: **.910**
+
+**Told with it:** 9 places; outlines from labels later found shifted.
+
+**Take away:** Put a planted change in the same test, so that 'not shown' has a size.
+
+**Programs:** [first_painters/proxy4/next/detail_ct.py](programs/first_painters/proxy4/next/detail_ct.py) (texture bands under letters and bare spots)
+
+---
+
+<a id="paint-added-to-real-lessons"></a>
+
+## 3.2 Six kinds of paint added to real lessons
+
+*Mixed ink · 18 December 2026 · not shown · counted twice*
+
+**We asked:** Does replacing a quarter of the real crops with swap pairs of paint change how a 3D reader reads faint real letters?
+
+**What we did:** Base: 8 real-ink and 8 blank crops a batch. Mix: 4 of the 16 replaced by paint pairs. Further arms let the paint follow the surface, a sham of that, one without a brightness cue, and one with real ink's measured brightness by depth, then with its texture too. 4 seeds, 715 faint letters on 40 places.
+
+**What came out:** No arm was shown to differ from the base: plain mix +.003 [-.009, +.014], surface-following +.003, measured profile -.006 [-.016, +.004], profile plus texture -.000 [-.015, +.013] AUC units. The base alone ranked faint letters +.072 above chance (0 = guessing).
+
+**Numbers:**
+
+- Plain paint mix minus base: **+.003** [-.009,.014]
+- Surface-following paint minus base: **+.003** [-.008,.015]
+- Measured-profile paint minus base: **-.006** [-.016,.004]
+- Profile and texture paint minus base: **-.000** [-.015,.013]
+- Base alone over chance: **+.072**
+
+**Told with it:** Report only; letters already used for development; the labels later proved shifted on two scrolls. Several pieces of PHerc 0500P2 show the same papyrus, so a place kept back there was not surely unseen.
+
+**Take away:** With plenty of real ink in the lesson, none of these paints added anything that could be measured.
+
+**Programs:** [first_painters/proxy4/next/train3mix.py](../1-first-painters/programs/first_painters/proxy4/next/train3mix.py) (base and paint-mix training); [first_painters/proxy4/next/train3arms2.py](programs/first_painters/proxy4/next/train3arms2.py) (surface, sham and no-brightness arms); [first_painters/proxy4/next/train3arms4.py](programs/first_painters/proxy4/next/train3arms4.py) (measured-profile paint arm); [first_painters/proxy4/next/read_mix.py](programs/first_painters/proxy4/next/read_mix.py) (reading code used for all arms)
+
+---
+
+<a id="paint-with-measured-edge"></a>
+
+## 3.3 Paint with real ink's measured edge and structure
+
+*Mixed ink · 18 December 2026 · not shown · counted once*
+
+**We asked:** Does paint that puts its strength in two sharp layers, partly multiplies the papyrus and has real ink's measured edge do better in mixed lessons?
+
+**What we did:** Three further paint versions were built and trained on rented GPUs, 4 seeds each: two flat sharp layers, the same partly multiplied by the papyrus's own structure, and that with the measured soft edge.
+
+**What came out:** The edge version was read: minus the base +.000 [-.012, +.012], minus the plain mix -.002 [-.012, +.008], no difference shown. A joint reading of the other two was stopped after two hours and we found no later read of them.
+
+**Numbers:**
+
+- Edge version minus base: **+.000** [-.012,.012]
+- Edge version minus plain mix: **-.002**
+- Joint read of the other two: **stopped**
+
+**Told with it:** Descriptive read only. Several pieces of PHerc 0500P2 show the same papyrus, so a place kept back there was not surely unseen.
+
+**Take away:** Edge and depth shape copied from measurements did not move the score in a mixed lesson.
+
+**Programs:** [first_painters/proxy4/next/train3arms8.py](programs/first_painters/proxy4/next/train3arms8.py) (multiplicative version of the flat paint); [first_painters/proxy4/next/train3arms12.py](programs/first_painters/proxy4/next/train3arms12.py) (measured-edge paint); [first_painters/proxy4/next/read_cpu3d.py](programs/first_painters/proxy4/next/read_cpu3d.py) (reads the edge version)
+
+---
+
+<a id="halving-real-letters-not-seen"></a>
+
+## 3.4 The bench missed a halving of real ink
+
+*Teaching test · 18 to 19 December 2026 · not shown · counted twice*
+
+**We asked:** Before asking whether paint can stand in for missing real ink: does the test bench notice when real ink is halved or quartered?
+
+**What we did:** The base reader was retrained with real letters from every second source window, then every fourth, and then with a quarter plus paint pairs in place of some blank crops. 715 faint letters, 4 seeds.
+
+**What came out:** Halving was not shown to hurt: +.0147 [-.0005, +.0297] in favour of all letters. A quarter was: +.0154 [.0010, .0310], sensitive to the seed. A quarter plus paint was no better than a quarter: -.0041 [-.0215, +.0150], and it fired on bare papyrus more (+.0128).
+
+**Numbers:**
+
+- All real against half: **+.0147**
+- All real against a quarter: **+.0154**
+- Quarter plus paint against quarter: **-.0041**
+
+**Told with it:** The dose effect held in only some leave-one-seed-out reads. Several pieces of PHerc 0500P2 show the same papyrus, so a place kept back there was not surely unseen.
+
+**Take away:** If removing half the real letters is invisible to a bench, its 'no difference' for paint means little.
+
+**Programs:** [first_painters/proxy4/next/train3arms13.py](programs/first_painters/proxy4/next/train3arms13.py) (half-real-letters arm); [first_painters/proxy4/next/train3arms15.py](../1-first-painters/programs/first_painters/proxy4/next/train3arms15.py) (quarter plus paint arm); [first_painters/proxy4/next/read_cpu3x.py](programs/first_painters/proxy4/next/read_cpu3x.py) (reads the quarter cases)
+
+---
+
+<a id="generator-judged-by-fresh-critic"></a>
+
+## 3.5 A painter trained against critics did not converge
+
+*Learned painter · 18 December 2026 · did not work · counted once*
+
+**We asked:** Can a generator learn faint ink from real letters well enough that a critic it never saw cannot tell?
+
+**What we did:** On made-up 'real' letters first: a generator with a few knobs trained against critics, then judged by a fresh critic. The stop rule was 'no better than the floor at telling them apart'; it had to pass on made-up ink before any real letter.
+
+**What came out:** The third version still gave a gap share of .48 [.32, .68] of the difference between no paint and the floor: not yet indistinguishable even on made-up ink, so it was parked and never trained on real letters.
+
+**Numbers:**
+
+- Share of the gap left, fresh critic: **.4825** [.32,.68]
+- Decision: **parked**
+
+**Told with it:** Made-up ink on made-up papyrus only.
+
+**Take away:** Make a learned painter pass on a made-up target whose truth you know before you spend real letters on it.
+
+**Programs:** [first_painters/proxy4/next/ink_g3.py](programs/first_painters/proxy4/next/ink_g3.py) (the generator); [first_painters/proxy4/next/ink_dry3.py](programs/first_painters/proxy4/next/ink_dry3.py) (made-up-ink dry run with critics); [first_painters/proxy4/next/ink_critic.py](programs/first_painters/proxy4/next/ink_critic.py) (fresh judging critic)
+
+---
+
+<a id="does-real-ink-shift-the-surface"></a>
+
+## 3.6 Does ink raise or thicken the surface?
+
+*What ink does · 18 December 2026 · test was faulty · counted once*
+
+**We asked:** Does the papyrus surface under real letters move in depth compared with bare papyrus?
+
+**What we did:** Depth profiles under 798 labelled letters were fitted for shift, gain and broadening, with planted shifts up and down as controls.
+
+**What came out:** PHerc 0814 gave no word: the planted shift was not recovered well enough (.122 against a needed .15 to .35). On 0139 no shift was shown.
+
+**Numbers:**
+
+- 0814: **no word, control failed**
+- Recovery of the planted shift on 0814: **.122**
+
+**Told with it:** An earlier version failed its rehearsal and was never run on real letters.
+
+**Take away:** Rehearse a depth fit on real bare papyrus before reading it on letters.
+
+**Programs:** [first_painters/proxy4/next/surface_ct.py](programs/first_painters/proxy4/next/surface_ct.py) (fits depth shift under letters)
+
+---
+
+<a id="ink-texture-couples-to-papyrus"></a>
+
+## 3.7 Does ink's grain follow the papyrus below?
+
+*What ink does · 18 December 2026 · test was faulty · counted once*
+
+**We asked:** Does real ink hug the bumpy surface, or does its fine texture follow the papyrus's own texture right under it?
+
+**What we did:** One test placed depth relative to a fitted surface, with sharp-hugging and flat ink planted as controls. A second asked, without a surface fit, whether fine texture at the ink's depth goes with fine texture just below.
+
+**What came out:** Neither answered. The surface test failed two of three controls: no word. The second test detected no coupling, which does not show there is none.
+
+**Numbers:**
+
+- Surface-hugging test: **no word, controls failed**
+- Texture coupling test: **not detected**
+
+**Told with it:** Limited power; the idea is neither shown nor refuted.
+
+**Take away:** Painting ink along surface relief has no measured support yet.
+
+**Programs:** [surface/surface.py](programs/surface/surface.py) (surface-relative test with planted ink); [surface/coupling.py](programs/surface/coupling.py) (texture coupling test)
+
+---
+
+<a id="scores-changed-when-gpu-was-shared"></a>
+
+## 3.8 A shared graphics card changed reader scores
+
+*Measuring tool · 18 December 2026 · worked · counted once*
+
+**We asked:** Do the same frozen readers give the same scores on the same letters when the graphics card is shared?
+
+**What we did:** A repeat reading of frozen readers was checked against its first reading, then single readers were rerun alone.
+
+**What came out:** A shared run differed by .889 from the first; alone, the reader matched exactly. In another test one reader's single-pass maps differed for 4 of 229 letters even alone, so its verdict was voided and rerun.
+
+**Numbers:**
+
+- Difference in the shared run: **.889**
+- Alone: **exact**
+- Single maps that differ: **4 of 229**
+
+**Told with it:** One machine's graphics card.
+
+**Take away:** Keep a known-score re-check inside every reading, and run judged readings alone or on the processor.
+
+**Programs:** [first_painters/proxy4/next/read_mix3.py](programs/first_painters/proxy4/next/read_mix3.py) (reading with a re-score check); [first_painters/proxy4/next/centred_ink.py](programs/first_painters/proxy4/next/centred_ink.py) (the reading that was rerun)
+
+---
+
 <a id="paint-teaches-faint-marks"></a>
 
-## 3.1 Painted letters teach a reader a little
+## 3.9 Painted letters teach a reader a little
 
 *Teaching test · 19 to 21 December 2026 · worked in part · counted once*
 
@@ -61,7 +277,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="real-letters-beat-paint"></a>
 
-## 3.2 Real letters teach far more than paint
+## 3.10 Real letters teach far more than paint
 
 *Teaching test · 19 to 21 December 2026 · worked · counted once*
 
@@ -82,85 +298,9 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 ---
 
-<a id="paint-dose-curve"></a>
-
-## 3.3 More paint helps, then stops
-
-*Teaching test · 21 December 2026 · worked in part · counted once*
-
-**We asked:** Does painting more letters (1x, 2x, 4x, 8x) keep making the reader better?
-
-**What we did:** The same painter and reader were trained at several paint amounts with the same number of training steps; the batch grew with the paint. The runs at 1x, 4x and 8x were then compared to find out why 8x scored below 4x.
-
-**What came out:** From 1x to 4x the faint-mark score rose by +.022 per doubling (97.5 % [.009, .036]) with one painter; 8x minus 4x was -.024 [-.045, -.002] and hung on one seed. At 8x the share of real letters in the batch had fallen from 25 to 15 %, so the drop is not explained.
-
-**Numbers:**
-
-- gain per doubling of paint, 1x to 4x: **+.022** 97.5 % [.009, .036]
-- 8x minus 4x: **-.024** [-.045, -.002]
-- real letters' share of a batch at 1x, 4x, 8x: **50 %, 25 %, 15 %**
-- painted letters on clear letters: none, 1x, 4x, 8x, real letters: **no Paris 4 letters .544, 1x .531, 4x .590, 8x .581, real .973** 4x [.519, .648]
-
-**Told with it:** Read on faint marks; the 231 clear letters had too little power. The other half showed +.013 [-.005, .031] for 4x against 1x. All amounts reused at most 997 donor outlines.
-
-**Take away:** Hold the share of real letters fixed when you raise the amount of synthetic data, or the dose curve can't be read.
-
-**Later:** '8x is worse than 4x' was later put on our list of things not to say: it was read on faint marks while the real share fell.
-
----
-
-<a id="paint-and-real-letters-together"></a>
-
-## 3.4 Paint on top of 40 real letters
-
-*Teaching test · 20 December 2026 · not shown · counted once*
-
-**We asked:** Do painted letters and a few real letters of the scroll add up?
-
-**What we did:** A small reader was trained with 40 real Paris 4 letters, with and without painted letters on top, and scored on faint marks. A version with brightness-tuned paint was tried too.
-
-**What came out:** No gain was shown: +.0061 [-.0156, +.0278] for the paint and -.0117 [-.0249, +.0014] for the tuned paint, against 0 for no effect.
-
-**Numbers:**
-
-- paint added to 40 real letters: **+.0061** [-.0156, +.0278]
-- tuned paint added: **-.0117** [-.0249, +.0014]
-
-**Told with it:** Faint marks only; the tuned-paint result changed with the training seed.
-
-**Take away:** Don't assume synthetic ink still helps once some real letters are available; measure it.
-
----
-
-<a id="ink-pooling-in-fibre-gaps"></a>
-
-## 3.5 Ink pooled in fibre gaps teaches less
-
-*Teaching test · 21 to 22 December 2026 · did not work · first look*
-
-**We asked:** Does paint teach better if the ink collects in the papyrus's fine dark gaps?
-
-**What we did:** One change against the standard four-fold painter: the ink was moved into the papyrus's fine gaps, with the same amount of ink per layer. A short fine-tuning test scored it on real Paris 4 letters against the standard paint.
-
-**What came out:** On 370 clear letters it read below the standard paint, -.0562 [-.1037, -.0087]; on faint marks -.0116 [-.0344, +.0112], not shown. No difference would read 0.
-
-**Numbers:**
-
-- clear letters, fibre-gap paint minus standard paint: **-.0562** [-.1037, -.0087]
-- faint marks: **-.0116** [-.0344, +.0112]
-- papyrus fine contrast left under the ink, against bare: **r4fibre .80, standard 1.07**
-
-**Told with it:** A short, uncalibrated test of one paint on one half. The paint also moved from following bright fibres to filling dark gaps, so which change hurt is not known. Some 12 of 100 of its letters touch papyrus we had closed, by mistake.
-
-**Take away:** Do not flatten the papyrus's fine texture under synthetic ink without testing; it may cost the reader something.
-
-**Programs:** [loop_r4/bold/dv.py](programs/loop_r4/bold/dv.py) (painter with the fibre-gap dial); [loop_r4/mkver.py](programs/loop_r4/mkver.py) (writes the version settings); [loop_r4/mk_tsv.py](programs/loop_r4/mk_tsv.py) (writes the candidate list)
-
----
-
 <a id="ring-of-ink-around-letters"></a>
 
-## 3.6 Painted neighbour ink around each letter
+## 3.11 Painted neighbour ink around each letter
 
 *Teaching test · 19 to 21 December 2026 · not shown · counted once*
 
@@ -187,7 +327,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="brightness-dial-for-paint"></a>
 
-## 3.7 Tuning how bright each painted letter is
+## 3.12 Tuning how bright each painted letter is
 
 *Calculated ink · 19 to 21 December 2026 · not shown · counted once*
 
@@ -215,7 +355,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="paris4-test-places"></a>
 
-## 3.8 A Paris 4 test bench for painted ink
+## 3.13 A Paris 4 test bench for painted ink
 
 *Measuring tool · 19 to 20 December 2026 · worked · counted once*
 
@@ -241,9 +381,134 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 ---
 
+<a id="painting-targets-for-0211"></a>
+
+## 3.14 Brightness targets for painting on PHerc 0211
+
+*Calculated ink · 19 December 2026 · built, never tested · first look*
+
+**We asked:** Can the brightness of painted ink be set from PHerc 0211's own papyrus, without using held-out areas?
+
+**What we did:** With all protected areas blanked first, two candidate targets were prepared and sealed: one from an inverted-grey method on windows, one from a reader's pseudo-letters. Checks on layer step, surface position and direction used no letters. Nothing was painted or trained with them.
+
+**What came out:** Only 17 windows in 5 independent places were usable for the first, and 9 pseudo-letters in one place for the second. All three letter-free checks passed.
+
+**Numbers:**
+
+- windows and independent places for candidate A: **17 windows, 5 places**
+- direction check: **+21.1** [+11.6, +35.8]
+
+**Told with it:** Very little papyrus; the second candidate rests on one patch. The target values were kept sealed.
+
+**Take away:** Keeping test areas blank can leave too little to tune on; count independent places first.
+
+**Programs:** [tune0211/windows.py](programs/tune0211/windows.py) (picks windows outside protected areas); [tune0211/tune.py](programs/tune0211/tune.py) (computes the two candidate targets); [tune0211/packprof.py](programs/tune0211/packprof.py) (compares depth profiles with other scrolls); [tune0211/mkstores.py](programs/tune0211/mkstores.py) (builds the window stores)
+
+---
+
+<a id="the-mirror-test-kit"></a>
+
+## 3.15 The same paint test with the halves exchanged
+
+*Measuring tool · 19 to 20 December 2026 · built, never tested · first look*
+
+**We asked:** Can our Paris 4 paint test be run the other way round, training on one half and scoring on the other, without leaking?
+
+**What we did:** We built the mirror of the test bench: kit, host places for paint, letter sample, trainers for the real-letter and painted arms and the reading program, with the training and scoring halves exchanged. Each new trainer was run on the original split and compared batch by batch with the frozen original. Audits checked that no scoring window or letter entered any training list and that paint never lay on labelled ink.
+
+**What came out:** Every identity check passed: the first 200 batches and losses were byte-equal. The crop audits and leak checks passed. Only 60-step dry runs were made and no real letter was scored; whether the paint reached its brightness targets on the new hosts was not measured.
+
+**Numbers:**
+
+- what an identity pass means: **200 batches and 200 losses byte-equal**
+- training windows in the mirrored kit: **178 windows**
+- letters in the mirrored read, and their places: **1,642 kept on 162 places**
+- painted share of the ink in the mirrored paint arms (original: 8.42 %): **8.57 %**
+
+**Told with it:** The page reports the building and its checks only; no score exists on it. The reading program covers only the first round's kinds of training.
+
+**Take away:** When you swap training and test halves, first make the new trainer reproduce the old one byte for byte on the old split.
+
+**Programs:** [p4mirror/mbuild.py](programs/p4mirror/mbuild.py) (plain build functions for the mirrored training sets); [p4mirror/mcell.py](programs/p4mirror/mcell.py) (the only constants that differ between the halves); [p4mirror/train3p4fm.py](programs/p4mirror/train3p4fm.py) (trainer for the painted arms); [p4mirror/hosts_p4m.py](programs/p4mirror/hosts_p4m.py) (picks bare host places for paint in the other half); [p4mirror/read_p4m.py](programs/p4mirror/read_p4m.py) (the mirrored reading program); [p4mirror/leak_check.py](programs/p4mirror/leak_check.py) (checks that no scoring window entered training); [p4mirror/audit_p4fm.py](programs/p4mirror/audit_p4fm.py) (audits the painted training crops)
+
+---
+
+<a id="difference-check-real-against-paint-grey"></a>
+
+## 3.16 Comparing added grey of ink and paint
+
+*Measuring tool · 19 December 2026 · test was faulty · withdrawn*
+
+**We asked:** On the same bare papyrus, how does the grey that real ink adds differ from what our paint adds?
+
+**What we did:** Real letter minus its bare spot was compared with paint minus the same spot, beside a placebo made of two bare spots.
+
+**What came out:** No line counted in the end. The one that had counted (sideways spread) was withdrawn because the rule rested on a wrong premise, and the placebo had clipped twice as many voxels as real ink did.
+
+**Numbers:**
+
+- Count withdrawn: **no line counts**
+- Placebo clipping: **2x real**
+
+**Told with it:** 275 hosts in 33 places.
+
+**Take away:** A placebo built by doubling a difference clips more than the thing it stands for.
+
+**Programs:** [readereye/readereye2.py](../2-hunt-for-differences/programs/readereye/readereye2.py) (real, paint and placebo differences on bare hosts)
+
+---
+
+<a id="letter-brightness-spread-is-noise"></a>
+
+## 3.17 Letter-to-letter brightness spread looked like noise
+
+*Measuring tool · 19 December 2026 · not shown · counted once*
+
+**We asked:** Can the spread in core brightness between single real letters be used to set each painted letter's strength?
+
+**What we did:** The per-letter core dose was compared with the spread of a placebo made from bare papyrus, on painted and filed real targets.
+
+**What came out:** The spread could not be told from placebo noise on either set, so neither a 40-letter brightness spread nor strength thirds could be taken from it.
+
+**Numbers:**
+
+- Per-letter spread: **not told from noise**
+- Core dose on the painter's home set against the reference: **21 % below**
+
+**Told with it:** Synthetic paint and filed targets; nothing was scored.
+
+**Take away:** One faint letter is too noisy to carry its own strength target.
+
+**Programs:** [p4tune/audit_rb.py](programs/p4tune/audit_rb.py) (core dose against placebo per letter)
+
+---
+
+<a id="paint-and-real-letters-together"></a>
+
+## 3.18 Paint on top of 40 real letters
+
+*Teaching test · 20 December 2026 · not shown · counted once*
+
+**We asked:** Do painted letters and a few real letters of the scroll add up?
+
+**What we did:** A small reader was trained with 40 real Paris 4 letters, with and without painted letters on top, and scored on faint marks. A version with brightness-tuned paint was tried too.
+
+**What came out:** No gain was shown: +.0061 [-.0156, +.0278] for the paint and -.0117 [-.0249, +.0014] for the tuned paint, against 0 for no effect.
+
+**Numbers:**
+
+- paint added to 40 real letters: **+.0061** [-.0156, +.0278]
+- tuned paint added: **-.0117** [-.0249, +.0014]
+
+**Told with it:** Faint marks only; the tuned-paint result changed with the training seed.
+
+**Take away:** Don't assume synthetic ink still helps once some real letters are available; measure it.
+
+---
+
 <a id="painted-letter-outlines-repeat"></a>
 
-## 3.9 Painted letter outlines repeat far too often
+## 3.19 Painted letter outlines repeat far too often
 
 *What ink does · 20 December 2026 · worked · counted once*
 
@@ -271,7 +536,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="more-varied-painter-teaching"></a>
 
-## 3.10 A more varied painter taught no better
+## 3.20 A more varied painter taught no better
 
 *Teaching test · 20 to 21 December 2026 · not shown · counted once*
 
@@ -296,9 +561,118 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 ---
 
+<a id="scanner-physics-for-thin-ink"></a>
+
+## 3.21 What the scanner does to thin ink
+
+*What ink does · 20 to 21 December 2026 · not shown · withdrawn*
+
+**We asked:** What do the scans' phase retrieval and sharpening predict that a thin ink layer should look like?
+
+**What we did:** The transfer function of each scan protocol was computed from its metadata (energy, distance, phase-retrieval and unsharp settings), with an assumed detector blur, and compared with the profile of the bare papyrus surface step.
+
+**What came out:** The computed chain sharpens (gain up to 3.7x for the protocol used on PHerc 0211, 0139 and 0814), but the detector blur and contrast ratio could not be fixed from the surface step. The comparison with real ink rows was later voided.
+
+**Numbers:**
+
+- net gain of the reconstruction chain, assumed blur: **up to 3.7x**
+- half-amplitude period of phase retrieval, 0211-type scan: **203 µm**
+- state of the real rows compared against: **withdrawn**
+
+**Told with it:** Only the transfer functions and bare-papyrus step measurements stand. Detector blur is not in the metadata and was assumed.
+
+**Take away:** Check the 'real' measurement on bare papyrus before fitting physics to it.
+
+**Later:** The real depth, strength and edge rows it compared with were withdrawn the same night.
+
+**Programs:** [inkphys/tf.py](programs/inkphys/tf.py) (computes each scan's transfer function); [inkphys/predict.py](programs/inkphys/predict.py) (predicts profiles of thin ink); [inkphys/surfstep.py](programs/inkphys/surfstep.py) (measures the bare papyrus surface step); [inkphys/nps.py](programs/inkphys/nps.py) (noise spectra of the scans); [inkphys/inkphys_sf2.py](programs/inkphys/inkphys_sf2.py) (scanner-filter hook for the painter)
+
+---
+
+<a id="ink-strength-without-labels"></a>
+
+## 3.22 Measuring faint ink strength without any labels
+
+*Measuring tool · 20 December 2026 · not shown · counted twice*
+
+**We asked:** Can a scroll's typical faint-ink brightness, the paint's brightness setting, be found without any letter labels?
+
+**What we did:** The reference was the value from all labelled faint letters of each half of Paris 4 (labels from a teacher model). Against it we set a label-free estimate fitted from image statistics, and two estimates built on letters found by a reader that had never learned from labels of this scroll. The pass bar was filed before any deciding measurement.
+
+**What came out:** No label-free estimate passed. The reference was 0.0836 and 0.0853 on the two halves; the statistics estimate gave 0.1323 on the deciding half, above the reference's range. The reader marked 77 % of the papyrus as ink, over the 50 % limit, so its two estimates were left unresolved.
+
+**Numbers:**
+
+- reference value, all faint letters, half B: **0.0836** 95 % [0.0620, 0.1050]
+- reference value, all faint letters, half A: **0.0853** 95 % [0.0631, 0.1082]
+- label-free statistics estimate on half B: **0.1323**
+- share of papyrus the reader marked as ink (the two halves): **77.2 % and 77.0 %** limit 50 %
+- a 40-letter sample on 3 places against all letters, half B: **0.1319**
+
+**Told with it:** Only a few estimators were tried, on one scroll, against labels made by a model and not by hand. A version of the reader with its threshold set in advance was suggested and not tried.
+
+**Take away:** A few dozen letters from a few places can be far off the scroll's typical value: average over many places, and check any label-free shortcut against all of them.
+
+**Programs:** [labelfree/lf.py](programs/labelfree/lf.py) (reference, estimates and the pass verdict); [labelfree/a_half.py](programs/labelfree/a_half.py) (label-free estimate from image statistics, per half)
+
+---
+
+<a id="paint-dose-curve"></a>
+
+## 3.23 More paint helps, then stops
+
+*Teaching test · 21 December 2026 · worked in part · counted once*
+
+**We asked:** Does painting more letters (1x, 2x, 4x, 8x) keep making the reader better?
+
+**What we did:** The same painter and reader were trained at several paint amounts with the same number of training steps; the batch grew with the paint. The runs at 1x, 4x and 8x were then compared to find out why 8x scored below 4x.
+
+**What came out:** From 1x to 4x the faint-mark score rose by +.022 per doubling (97.5 % [.009, .036]) with one painter; 8x minus 4x was -.024 [-.045, -.002] and hung on one seed. At 8x the share of real letters in the batch had fallen from 25 to 15 %, so the drop is not explained.
+
+**Numbers:**
+
+- gain per doubling of paint, 1x to 4x: **+.022** 97.5 % [.009, .036]
+- 8x minus 4x: **-.024** [-.045, -.002]
+- real letters' share of a batch at 1x, 4x, 8x: **50 %, 25 %, 15 %**
+- painted letters on clear letters: none, 1x, 4x, 8x, real letters: **no Paris 4 letters .544, 1x .531, 4x .590, 8x .581, real .973** 4x [.519, .648]
+
+**Told with it:** Read on faint marks; the 231 clear letters had too little power. The other half showed +.013 [-.005, .031] for 4x against 1x. All amounts reused at most 997 donor outlines.
+
+**Take away:** Hold the share of real letters fixed when you raise the amount of synthetic data, or the dose curve can't be read.
+
+**Later:** '8x is worse than 4x' was later put on our list of things not to say: it was read on faint marks while the real share fell.
+
+---
+
+<a id="ink-pooling-in-fibre-gaps"></a>
+
+## 3.24 Ink pooled in fibre gaps teaches less
+
+*Teaching test · 21 to 22 December 2026 · did not work · first look*
+
+**We asked:** Does paint teach better if the ink collects in the papyrus's fine dark gaps?
+
+**What we did:** One change against the standard four-fold painter: the ink was moved into the papyrus's fine gaps, with the same amount of ink per layer. A short fine-tuning test scored it on real Paris 4 letters against the standard paint.
+
+**What came out:** On 370 clear letters it read below the standard paint, -.0562 [-.1037, -.0087]; on faint marks -.0116 [-.0344, +.0112], not shown. No difference would read 0.
+
+**Numbers:**
+
+- clear letters, fibre-gap paint minus standard paint: **-.0562** [-.1037, -.0087]
+- faint marks: **-.0116** [-.0344, +.0112]
+- papyrus fine contrast left under the ink, against bare: **r4fibre .80, standard 1.07**
+
+**Told with it:** A short, uncalibrated test of one paint on one half. The paint also moved from following bright fibres to filling dark gaps, so which change hurt is not known. Some 12 of 100 of its letters touch papyrus we had closed, by mistake.
+
+**Take away:** Do not flatten the papyrus's fine texture under synthetic ink without testing; it may cost the reader something.
+
+**Programs:** [loop_r4/bold/dv.py](programs/loop_r4/bold/dv.py) (painter with the fibre-gap dial); [loop_r4/mkver.py](programs/loop_r4/mkver.py) (writes the version settings); [loop_r4/mk_tsv.py](programs/loop_r4/mk_tsv.py) (writes the candidate list)
+
+---
+
 <a id="extra-painter-dials-v3"></a>
 
-## 3.11 New painter dials: warp, depth, strength, texture
+## 3.25 New painter dials: warp, depth, strength, texture
 
 *Calculated ink · 21 December 2026 · did not work · first look*
 
@@ -326,7 +700,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="painted-against-real-discrimination"></a>
 
-## 3.12 Can a classifier tell painted from real ink?
+## 3.26 Can a classifier tell painted from real ink?
 
 *Measuring tool · 21 December 2026 · worked · first look*
 
@@ -350,37 +724,9 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 ---
 
-<a id="scanner-physics-for-thin-ink"></a>
-
-## 3.13 What the scanner does to thin ink
-
-*What ink does · 20 to 21 December 2026 · not shown · withdrawn*
-
-**We asked:** What do the scans' phase retrieval and sharpening predict that a thin ink layer should look like?
-
-**What we did:** The transfer function of each scan protocol was computed from its metadata (energy, distance, phase-retrieval and unsharp settings), with an assumed detector blur, and compared with the profile of the bare papyrus surface step.
-
-**What came out:** The computed chain sharpens (gain up to 3.7x for the protocol used on PHerc 0211, 0139 and 0814), but the detector blur and contrast ratio could not be fixed from the surface step. The comparison with real ink rows was later voided.
-
-**Numbers:**
-
-- net gain of the reconstruction chain, assumed blur: **up to 3.7x**
-- half-amplitude period of phase retrieval, 0211-type scan: **203 µm**
-- state of the real rows compared against: **withdrawn**
-
-**Told with it:** Only the transfer functions and bare-papyrus step measurements stand. Detector blur is not in the metadata and was assumed.
-
-**Take away:** Check the 'real' measurement on bare papyrus before fitting physics to it.
-
-**Later:** The real depth, strength and edge rows it compared with were withdrawn the same night.
-
-**Programs:** [inkphys/tf.py](programs/inkphys/tf.py) (computes each scan's transfer function); [inkphys/predict.py](programs/inkphys/predict.py) (predicts profiles of thin ink); [inkphys/surfstep.py](programs/inkphys/surfstep.py) (measures the bare papyrus surface step); [inkphys/nps.py](programs/inkphys/nps.py) (noise spectra of the scans); [inkphys/inkphys_sf2.py](programs/inkphys/inkphys_sf2.py) (scanner-filter hook for the painter)
-
----
-
 <a id="clear-ink-has-fine-grain"></a>
 
-## 3.14 Clear real ink has finer grain than paint
+## 3.27 Clear real ink has finer grain than paint
 
 *What ink does · 21 December 2026 · worked in part · first look*
 
@@ -406,7 +752,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="fast-screen-for-paints"></a>
 
-## 3.15 A quick screen for paints ranked backwards
+## 3.28 A quick screen for paints ranked backwards
 
 *Measuring tool · 21 December 2026 · did not work · counted once*
 
@@ -431,7 +777,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="one-change-painter-rounds"></a>
 
-## 3.16 Painter versions that change one thing
+## 3.29 Painter versions that change one thing
 
 *Calculated ink · 21 December 2026 · not shown · first look*
 
@@ -455,7 +801,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="whole-letter-pages-and-clear-ink-look"></a>
 
-## 3.17 Whole pages of letters with the look of clear ink
+## 3.30 Whole pages of letters with the look of clear ink
 
 *Calculated ink · 21 to 22 December 2026 · not shown · first look*
 
@@ -481,89 +827,9 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 ---
 
-<a id="painting-targets-for-0211"></a>
-
-## 3.18 Brightness targets for painting on PHerc 0211
-
-*Calculated ink · 19 December 2026 · built, never tested · first look*
-
-**We asked:** Can the brightness of painted ink be set from PHerc 0211's own papyrus, without using held-out areas?
-
-**What we did:** With all protected areas blanked first, two candidate targets were prepared and sealed: one from an inverted-grey method on windows, one from a reader's pseudo-letters. Checks on layer step, surface position and direction used no letters. Nothing was painted or trained with them.
-
-**What came out:** Only 17 windows in 5 independent places were usable for the first, and 9 pseudo-letters in one place for the second. All three letter-free checks passed.
-
-**Numbers:**
-
-- windows and independent places for candidate A: **17 windows, 5 places**
-- direction check: **+21.1** [+11.6, +35.8]
-
-**Told with it:** Very little papyrus; the second candidate rests on one patch. The target values were kept sealed.
-
-**Take away:** Keeping test areas blank can leave too little to tune on; count independent places first.
-
-**Programs:** [tune0211/windows.py](programs/tune0211/windows.py) (picks windows outside protected areas); [tune0211/tune.py](programs/tune0211/tune.py) (computes the two candidate targets); [tune0211/packprof.py](programs/tune0211/packprof.py) (compares depth profiles with other scrolls); [tune0211/mkstores.py](programs/tune0211/mkstores.py) (builds the window stores)
-
----
-
-<a id="the-mirror-test-kit"></a>
-
-## 3.19 The same paint test with the halves exchanged
-
-*Measuring tool · 19 to 20 December 2026 · built, never tested · first look*
-
-**We asked:** Can our Paris 4 paint test be run the other way round, training on one half and scoring on the other, without leaking?
-
-**What we did:** We built the mirror of the test bench: kit, host places for paint, letter sample, trainers for the real-letter and painted arms and the reading program, with the training and scoring halves exchanged. Each new trainer was run on the original split and compared batch by batch with the frozen original. Audits checked that no scoring window or letter entered any training list and that paint never lay on labelled ink.
-
-**What came out:** Every identity check passed: the first 200 batches and losses were byte-equal. The crop audits and leak checks passed. Only 60-step dry runs were made and no real letter was scored; whether the paint reached its brightness targets on the new hosts was not measured.
-
-**Numbers:**
-
-- what an identity pass means: **200 batches and 200 losses byte-equal**
-- training windows in the mirrored kit: **178 windows**
-- letters in the mirrored read, and their places: **1,642 kept on 162 places**
-- painted share of the ink in the mirrored paint arms (original: 8.42 %): **8.57 %**
-
-**Told with it:** The page reports the building and its checks only; no score exists on it. The reading program covers only the first round's kinds of training.
-
-**Take away:** When you swap training and test halves, first make the new trainer reproduce the old one byte for byte on the old split.
-
-**Programs:** [p4mirror/mbuild.py](programs/p4mirror/mbuild.py) (plain build functions for the mirrored training sets); [p4mirror/mcell.py](programs/p4mirror/mcell.py) (the only constants that differ between the halves); [p4mirror/train3p4fm.py](programs/p4mirror/train3p4fm.py) (trainer for the painted arms); [p4mirror/hosts_p4m.py](programs/p4mirror/hosts_p4m.py) (picks bare host places for paint in the other half); [p4mirror/read_p4m.py](programs/p4mirror/read_p4m.py) (the mirrored reading program); [p4mirror/leak_check.py](programs/p4mirror/leak_check.py) (checks that no scoring window entered training); [p4mirror/audit_p4fm.py](programs/p4mirror/audit_p4fm.py) (audits the painted training crops)
-
----
-
-<a id="ink-strength-without-labels"></a>
-
-## 3.20 Measuring faint ink strength without any labels
-
-*Measuring tool · 20 December 2026 · not shown · counted twice*
-
-**We asked:** Can a scroll's typical faint-ink brightness, the paint's brightness setting, be found without any letter labels?
-
-**What we did:** The reference was the value from all labelled faint letters of each half of Paris 4 (labels from a teacher model). Against it we set a label-free estimate fitted from image statistics, and two estimates built on letters found by a reader that had never learned from labels of this scroll. The pass bar was filed before any deciding measurement.
-
-**What came out:** No label-free estimate passed. The reference was 0.0836 and 0.0853 on the two halves; the statistics estimate gave 0.1323 on the deciding half, above the reference's range. The reader marked 77 % of the papyrus as ink, over the 50 % limit, so its two estimates were left unresolved.
-
-**Numbers:**
-
-- reference value, all faint letters, half B: **0.0836** 95 % [0.0620, 0.1050]
-- reference value, all faint letters, half A: **0.0853** 95 % [0.0631, 0.1082]
-- label-free statistics estimate on half B: **0.1323**
-- share of papyrus the reader marked as ink (the two halves): **77.2 % and 77.0 %** limit 50 %
-- a 40-letter sample on 3 places against all letters, half B: **0.1319**
-
-**Told with it:** Only a few estimators were tried, on one scroll, against labels made by a model and not by hand. A version of the reader with its threshold set in advance was suggested and not tried.
-
-**Take away:** A few dozen letters from a few places can be far off the scroll's typical value: average over many places, and check any label-free shortcut against all of them.
-
-**Programs:** [labelfree/lf.py](programs/labelfree/lf.py) (reference, estimates and the pass verdict); [labelfree/a_half.py](programs/labelfree/a_half.py) (label-free estimate from image statistics, per half)
-
----
-
 <a id="made-up-greek-strokes"></a>
 
-## 3.21 Thirty thousand made-up Greek stroke pieces
+## 3.31 Thirty thousand made-up Greek stroke pieces
 
 *Calculated ink · 21 December 2026 · built, never tested · counted once*
 
@@ -592,7 +858,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="letters-with-the-look-of-clear-ink"></a>
 
-## 3.22 Paint with the look of clear ink taught better
+## 3.32 Paint with the look of clear ink taught better
 
 *Teaching test · 22 December 2026 · worked · counted twice on all 742 letters; the 379 once*
 

@@ -1,6 +1,6 @@
 # synthetic-ink: ways to make ink for Herculaneum scans
 
-**Two tools that run today, and what 98 tests say about made ink.**
+**Two tools that run today, and what 221 tests say about made ink.**
 
 A network that looks for ink in a rolled-up scroll learns from ink that somebody has marked, and very little is marked. So we tried to make more: ink on real papyrus whose place is known to the pixel. There are two kinds of it.
 
@@ -37,6 +37,7 @@ A network that looks for ink in a rolled-up scroll learns from ink that somebody
 | every kind of ink we made, side by side | [docs/KINDS.md](docs/KINDS.md) |
 | every test with its numbers | [docs/RESULTS.md](docs/RESULTS.md) |
 | to build a better painter than ours | [docs/LESSONS.md](docs/LESSONS.md) |
+| ideas for making ink that we haven't tried | [docs/IDEAS.md](docs/IDEAS.md) |
 | the programs behind all of it | [research/](research) |
 | 2,816 painted windows, ready to load | [the release page](https://github.com/kamenlevi/synthetic-ink/releases) |
 | a strong network that learned from made ink | [its card](docs/MODEL_K128.md) |
@@ -76,7 +77,7 @@ The other lessons, each with its test, are in [docs/LESSONS.md](docs/LESSONS.md)
 ## How it was checked
 
 - **A program looked up every number of the results table, letter by letter, in the file its own test had written.**
-- **Each result says how it was counted.** Of 98 results 25 were counted by two separate programs, 48 by one, and 21 are first looks. 4 were withdrawn or turned out void, and they are listed too.
+- **Each result says how it was counted.** Of 221 results 43 were counted by two separate programs, 82 by one, and 75 are first looks. 21 were withdrawn or turned out void, and they are listed too.
 - **Faulty tests are in, with the fault,** so that nobody has to run them again.
 
 ## What isn't here

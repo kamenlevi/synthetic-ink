@@ -5,22 +5,32 @@
 | | Test | Kind | Outcome |
 |---|---|---|---|
 | 1.1 | [Cutting real ink texture onto other bare papyrus](#moved-real-ink-texture-painters) | mixed ink | did not work |
-| 1.2 | [Moving bare papyrus makes a strong reader see ink](#moved-blank-papyrus-reads-as-ink) | what readers see | worked |
-| 1.3 | [A learned painter that fills letters in papyrus](#learned-inpainting-painter-v4) | learned painter | did not work |
-| 1.4 | [Delta painting: add only the change ink makes](#delta-painting-add-only-ink-change) | learned painter | worked in part |
-| 1.5 | [Does painted ink help when real ink is scarce](#first-teaching-test-painted-ink-scarce) | teaching test | not shown |
-| 1.6 | [Readers learned the letter's place, not its ink](#readers-learned-letter-place-not-ink) | teaching test | test was faulty |
-| 1.7 | [Paint-trained readers find real ink, slightly](#paint-only-readers-find-moved-real-ink) | teaching test | worked in part |
-| 1.8 | [Painted letters added to scarce real ink](#painted-pairs-neither-help-nor-hurt) | teaching test | not shown |
-| 1.9 | [Two meters for how real painted ink looks](#two-realism-meters) | measuring tool | worked in part |
-| 1.10 | [Does papyrus vary more around real letters](#brightness-spread-around-real-letters) | what ink does | not shown |
-| 1.11 | [How many faint ink labels are not ink](#how-much-faint-label-is-not-ink) | what readers see | not shown |
-| 1.12 | [What real ink changes under and inside strokes](#papyrus-under-and-inside-real-ink) | what ink does | not shown |
-| 1.13 | [Guessing a reader's result from short training](#short-runs-as-reader-simulator) | measuring tool | worked in part |
-| 1.14 | [Guessing how a reader would do, without training](#predicting-a-reader-without-training) | measuring tool | worked in part |
-| 1.15 | [Painted strokes filled with grain from real ink](#real-grain-painter) | mixed ink | built, never tested |
-| 1.16 | [Paint tuned until a strong reader likes it](#paint-tuned-until-a-reader-likes-it) | calculated ink | did not work |
-| 1.17 | [Two calculated painters never tried on a reader](#random-and-physics-brush-painters) | calculated ink | built, never tested |
+| 1.2 | [First realism judge could not see real ink](#realism-judge-without-power) | measuring tool | test was faulty |
+| 1.3 | [Claimed depth signs of faint ink did not hold](#faint-label-ink-on-neighbour-sheet) | what ink does | did not work |
+| 1.4 | [Real ink added on top, or put in the papyrus's place](#added-on-top-or-put-in-place) | mixed ink | worked in part |
+| 1.5 | [Moving bare papyrus makes a strong reader see ink](#moved-blank-papyrus-reads-as-ink) | what readers see | worked |
+| 1.6 | [A learned painter that fills letters in papyrus](#learned-inpainting-painter-v4) | learned painter | did not work |
+| 1.7 | [Delta painting: add only the change ink makes](#delta-painting-add-only-ink-change) | learned painter | worked in part |
+| 1.8 | [Does painted ink help when real ink is scarce](#first-teaching-test-painted-ink-scarce) | teaching test | not shown |
+| 1.9 | [Paint tuned until a strong reader likes it](#paint-tuned-until-a-reader-likes-it) | calculated ink | did not work |
+| 1.10 | [Two calculated painters never tried on a reader](#random-and-physics-brush-painters) | calculated ink | built, never tested |
+| 1.11 | [Do readers place painted letters correctly?](#painted-letter-placement-check) | measuring tool | worked in part |
+| 1.12 | [Splitting by segment name leaked the same papyrus](#split-by-segment-id-leaks) | measuring tool | worked |
+| 1.13 | [The sampler, not the network, smoothed the paint](#sampler-shrinks-painted-texture) | learned painter | worked in part |
+| 1.14 | [A wider, warped retrain painted worse papyrus](#learned-painter-v5-failed) | learned painter | did not work |
+| 1.15 | [No quick reader could measure what paint is worth](#real-ink-reader-too-weak-for-proxy) | teaching test | did not work |
+| 1.16 | [What a strong reader needs to answer to ink](#what-public-reader-needs-to-answer) | what readers see | worked |
+| 1.17 | [Readers learned the letter's place, not its ink](#readers-learned-letter-place-not-ink) | teaching test | test was faulty |
+| 1.18 | [Paint-trained readers find real ink, slightly](#paint-only-readers-find-moved-real-ink) | teaching test | worked in part |
+| 1.19 | [Does papyrus vary more around real letters](#brightness-spread-around-real-letters) | what ink does | not shown |
+| 1.20 | [How many faint ink labels are not ink](#how-much-faint-label-is-not-ink) | what readers see | not shown |
+| 1.21 | [What real ink changes under and inside strokes](#papyrus-under-and-inside-real-ink) | what ink does | not shown |
+| 1.22 | [Guessing a reader's result from short training](#short-runs-as-reader-simulator) | measuring tool | worked in part |
+| 1.23 | [Guessing how a reader would do, without training](#predicting-a-reader-without-training) | measuring tool | worked in part |
+| 1.24 | [Painted strokes filled with grain from real ink](#real-grain-painter) | mixed ink | built, never tested |
+| 1.25 | [Readers punish mixed papyrus detail](#mixed-papyrus-detail-is-punished) | what readers see | worked in part |
+| 1.26 | [Painted letters added to scarce real ink](#painted-pairs-neither-help-nor-hurt) | teaching test | not shown |
+| 1.27 | [Two meters for how real painted ink looks](#two-realism-meters) | measuring tool | worked in part |
 
 The programs lie in `programs/` (those named below, and what they import) and `more-programs/` (all others of these days). They are our working files with paths and names of people taken out, so they show how a thing was done but don't run as they stand.
 
@@ -54,9 +64,89 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 ---
 
+<a id="realism-judge-without-power"></a>
+
+## 1.2 First realism judge could not see real ink
+
+*Measuring tool · 14 December 2026 · test was faulty · void*
+
+**We asked:** Can a small network trained to tell real ink from blank papyrus serve as the judge of painted ink?
+
+**What we did:** Before judging painters, a freshly trained small network had to pass a positive control: tell real-ink crops from blank crops. The first round ran it beside three ways of moving real ink onto bare papyrus.
+
+**What came out:** The control failed: AUC .38, .49 and .36 for faint, mid and strong (.5 is guessing), so no painter could be judged. Blank crops were 4.6 grey units brighter than real-ink crops, and with matched blanks the small network still stayed near .5.
+
+**Numbers:**
+
+- Positive control of the judge, faint / mid / strong (AUC): **.38 / .49 / .36** [.30,.47] [.39,.60] [.31,.67]
+- Blank against real-ink brightness: **4.6 units**
+- Same judge with brightness-matched blanks: **about .5**
+
+**Told with it:** 28 to 30 units per strength class.
+
+**Take away:** Run the real-against-blank control before any painter is judged, and draw blank crops from the same kind of papyrus.
+
+**Later:** A strong public reader, probed on its own outputs, replaced this judge.
+
+**Programs:** [first_painters/r1.py](programs/first_painters/r1.py) (first realism gate with its own judge); [first_painters/gen.py](programs/first_painters/gen.py) (moves real ink residuals onto bare papyrus)
+
+---
+
+<a id="faint-label-ink-on-neighbour-sheet"></a>
+
+## 1.3 Claimed depth signs of faint ink did not hold
+
+*What ink does · 14 to 15 December 2026 · did not work · withdrawn*
+
+**We asked:** Where in depth does the signal cut out under faint ink labels sit, and do faint strokes shift or flatten the papyrus's depth profile?
+
+**What we did:** The ink part of each labelled mark was cut out as the difference from a smoothed background. We looked at which layers it sat in, and a second pass tried to break two claimed effects: a local shift in depth and a flatter depth contrast under faint ink.
+
+**What came out:** 247 of 587 faint pieces had their difference on the neighbouring sheet (layers 23 to 27), not on their own. No local depth shift held at any strength; shifts under 1.5 layers were not tested. The claim that faint ink's depth contrast is about 20 % flatter was an artefact of the ring shape.
+
+**Numbers:**
+
+- Faint pieces whose signal sits on the neighbouring sheet: **247 of 587**
+- Claimed flatter depth contrast: **refuted (ring-shape artefact)**
+- Local depth shift: **not found; 0 to 1.5 layers untested**
+
+**Told with it:** Read from one estimate of the ink part; most of it is below the noise per mark.
+
+**Take away:** Check which sheet a label's signal sits on, and test any ring-based effect with a same-shape null.
+
+**Later:** The flatter-contrast and depth-shift claims were withdrawn the same night.
+
+**Programs:** [first_painters/bleed_check.py](programs/first_painters/bleed_check.py) (finds which layers each cut-out piece sits in); [first_painters/cbank.py](programs/first_painters/cbank.py) (cuts ink pieces out of real windows); [first_painters/shift_fit.py](programs/first_painters/shift_fit.py) (fits a local depth shift under ink)
+
+---
+
+<a id="added-on-top-or-put-in-place"></a>
+
+## 1.4 Real ink added on top, or put in the papyrus's place
+
+*Mixed ink · 14 December 2026 · worked in part · first look*
+
+**We asked:** When real ink is moved to other papyrus, should it be added to the papyrus there or take its place?
+
+**What we did:** Real letters of three strengths were moved to bare papyrus in two ways: the ink's pattern added on top of the new papyrus, or the new papyrus replaced by the inked piece. Argus V3 read them, and we compared how much of the ink it found with the same letters in their own place.
+
+**What came out:** Put in the papyrus's place, .18, .39 and .73 of the ink was found (faint, mid and strong letters), nearly as much as at home, .20, .44 and .75. Added on top it was only .11, .09 and .30.
+
+**Numbers:**
+
+- share of ink found in place: faint, mid, strong: **.20 / .44 / .75**
+- added on top: **.11 / .09 / .30**
+- put in the papyrus's place: **.18 / .39 / .73**
+
+**Told with it:** Only nine pieces were strong. Putting a piece in place also pastes the papyrus it came on, and that gives ink away; a later test showed that moved bare papyrus looks like ink too.
+
+**Take away:** Move ink as whole pieces, and always move bare pieces the same way beside them.
+
+---
+
 <a id="moved-blank-papyrus-reads-as-ink"></a>
 
-## 1.2 Moving bare papyrus makes a strong reader see ink
+## 1.5 Moving bare papyrus makes a strong reader see ink
 
 *What readers see · 15 December 2026 · worked · counted twice*
 
@@ -83,7 +173,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="learned-inpainting-painter-v4"></a>
 
-## 1.3 A learned painter that fills letters in papyrus
+## 1.6 A learned painter that fills letters in papyrus
 
 *Learned painter · 15 December 2026 · did not work · counted once*
 
@@ -111,7 +201,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="delta-painting-add-only-ink-change"></a>
 
-## 1.4 Delta painting: add only the change ink makes
+## 1.7 Delta painting: add only the change ink makes
 
 *Learned painter · 15 to 16 December 2026 · worked in part · counted once*
 
@@ -139,7 +229,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="first-teaching-test-painted-ink-scarce"></a>
 
-## 1.5 Does painted ink help when real ink is scarce
+## 1.8 Does painted ink help when real ink is scarce
 
 *Teaching test · 15 to 16 December 2026 · not shown · counted once*
 
@@ -165,9 +255,222 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 ---
 
+<a id="paint-tuned-until-a-reader-likes-it"></a>
+
+## 1.9 Paint tuned until a strong reader likes it
+
+*Calculated ink · 15 December 2026 · did not work · first look*
+
+**We asked:** We wanted to know whether searching the settings of a training-free painter against a strong public reader (argus3) gives ink that passes as real.
+
+**What we did:** A painter with about 50 settings edits only the target's own papyrus inside real letter outlines: band gains by depth, small depth shifts, generated texture and edge taper. An evolution search tuned it to the reader's scores on one half of the search data; the other half read it, with random-setting shams of the same change size.
+
+**What came out:** The tuned paint fooled the reader (synthetic against blank .94, against real .55, where .5 is indistinguishable) but needed edits of about 34 grey levels rms. 111 texture statistics then told it from real ink at AUC .999. Random shams alone scored .41 to .67 against untouched blank.
+
+**Numbers:**
+
+- Tuned paint and real ink against blank, reader score (AUC): **.94 and .93**
+- Texture statistics separating tuned paint from real (AUC): **.999**
+- Size of edit needed, grey levels rms: **34**
+- Four random shams of equal change size against blank (AUC): **.58, .41, .63, .67**
+
+**Told with it:** These are search numbers on data used for tuning; no fresh split was read.
+
+**Take away:** A painter optimised against one reader learns to fool that reader. Always judge with something the search never saw.
+
+**Programs:** [tuned_paint/family2.py](programs/tuned_paint/family2.py) (the training-free painter and its settings); [tuned_paint/ceiling.py](programs/tuned_paint/ceiling.py) (searches settings against the reader, with shams); [tuned_paint/search2.py](programs/tuned_paint/search2.py) (joint search with texture and placement penalties); [tuned_paint/signature.py](programs/tuned_paint/signature.py) (the 111-number texture signature)
+
+---
+
+<a id="random-and-physics-brush-painters"></a>
+
+## 1.10 Two calculated painters never tried on a reader
+
+*Calculated ink · 15 December 2026 · built, never tested · first look*
+
+**We asked:** We wanted two painters not tuned to any reader: a wide random range of physical changes, and a brush using real ink's measured brightening.
+
+**What we did:** DR2b changes the target papyrus inside letter outlines with random effects over wide physical ranges. DR3 adds the measured mean depth profile of ink, a thin surface coat and a tiny lift, times a smooth pressure field. Each has a control with the same change size but no consistent direction.
+
+**What came out:** Both passed a texture test of control against bare papyrus (bar .60; DR2b .56, .59, .53 for faint, mid, strong). The real-ink readers meant to score them failed first, so neither was ever tested for teaching. A warp for letter variety failed (.755 against a .60 bar).
+
+**Numbers:**
+
+- control against bare papyrus, texture test, middle strength (bar .60): **.587** [.53, .65]
+- Warped against real letter outlines (bar .60): **.755**
+- DR2 bug found by a mechanical check: draws that edited the whole crop: **9.9 %**
+- Real-ink reader meant to score the families: **failed in all bins**
+
+**Told with it:** Passing the control test means no visible artefact, not that the paint is like ink. Neither design was blind to the reader used earlier.
+
+**Take away:** A range filled with 'physics' still needs a real-ink check. Check mechanically that edits stay near the letter.
+
+**Programs:** [tuned_paint/drand2b.py](programs/tuned_paint/drand2b.py) (random-range painter DR2b and its control); [tuned_paint/brush.py](programs/tuned_paint/brush.py) (physics brush DR3 and its control); [tuned_paint/dr_indep_2b.py](programs/tuned_paint/dr_indep_2b.py) (texture test of DR2b)
+
+---
+
+<a id="painted-letter-placement-check"></a>
+
+## 1.11 Do readers place painted letters correctly?
+
+*Measuring tool · 15 December 2026 · worked in part · first look*
+
+**We asked:** Does a strong public reader's map sit on a painted letter's outline as it sits on the same real letter?
+
+**What we did:** Each moved letter was compared with its own real original under the same outline. A control, the real map moved by a few pixels, had to be told apart from the real one before the comparison counted.
+
+**What came out:** A first read said strong painted letters failed on placement. With maps for all 240 windows the control was not readable (.778 and .732, bar .85), so the claim did not hold. A later paired version gave a passing control only for strong letters (win rate of painted against real .524 [.30,.65], .5 is no difference).
+
+**Numbers:**
+
+- First claim, 24 letters: **withdrawn**
+- Control of the frozen unpaired check: **.778 / .732**
+- Paired read, strong, painted against real: **win rate .524** [.30,.65]
+
+**Told with it:** The check was revised four times; faint and mid stayed unreadable; it was never shown to see spill when the letter is in the right place.
+
+**Take away:** A placement check needs its own control, and faint ink may give a reader map too weak to check at all.
+
+**Programs:** [first_painters/place.py](programs/first_painters/place.py) (compares reader maps of painted and real letters); [first_painters/place_v5.py](programs/first_painters/place_v5.py) (frozen paired version with readability rule)
+
+---
+
+<a id="split-by-segment-id-leaks"></a>
+
+## 1.12 Splitting by segment name leaked the same papyrus
+
+*Measuring tool · 15 December 2026 · worked · counted once*
+
+**We asked:** Are training and test windows separate when they are split by segment name?
+
+**What we did:** We measured how much of each segment's 3D surface lies within 4 voxels of another's, and compared the two CT renders where they claim the same place.
+
+**What came out:** PHerc 0500P2 segments often cover the same papyrus: 15 pairs across our two painter folds shared at least 5 % of their surface, the worst .98. Where two segments claim the same place their CT images correlate at a median of .63 (shuffled: 0). Splits were then cut by surface.
+
+**Numbers:**
+
+- Pairs across the two folds sharing 5 % or more: **15, worst .98**
+- CT correlation at shared places: **median .63**
+
+**Told with it:** Shares are per segment, not per window; the other two scrolls were first checked with a coarser method. Several pieces of PHerc 0500P2 show the same papyrus, so a place kept back there was not surely unseen.
+
+**Take away:** Cut train and test sets by the papyrus surface in 3D, never by segment name.
+
+**Programs:** [tuned_paint/overlap_win.py](programs/tuned_paint/overlap_win.py) (measures shared surface window by window); [tuned_paint/overlap_verify.py](programs/tuned_paint/overlap_verify.py) (compares CT images at shared places)
+
+---
+
+<a id="sampler-shrinks-painted-texture"></a>
+
+## 1.13 The sampler, not the network, smoothed the paint
+
+*Learned painter · 15 December 2026 · worked in part · counted once*
+
+**We asked:** Why did our diffusion-type painter lose about a tenth of the fine texture power of papyrus?
+
+**What we did:** We computed what the 32-step Euler sampler does to the contrast of even a perfect model, then reran the same weights with a 16-step midpoint solver, which costs the same.
+
+**What came out:** The Euler sampler alone shrinks contrast to .955-.961, a band power of .91-.92; we had measured .88-.90. With the midpoint solver the power was .955-1.002. Ink strength stayed too weak (new spot: mid .51, strong .39 of real).
+
+**Numbers:**
+
+- Contrast left by the sampler on a perfect model: **.955-.961**
+- Band power with the midpoint solver: **.955-1.002**
+- Ink strength at a new spot, share of real: **mid .51, strong .39** mid [.12,.76], strong [.06,.68]
+
+**Told with it:** One painter design. A second calculation had said the sampler explained only half; the rerun showed it explained most. Several pieces of PHerc 0500P2 show the same papyrus, so a place kept back there was not surely unseen.
+
+**Take away:** Check what a sampler does to a perfect model before blaming the network for smooth output.
+
+**Later:** The same day a correction of 'most' to 'about half' was itself withdrawn after the rerun.
+
+**Programs:** [first_painters/cgen4/euler_shrink.py](programs/first_painters/cgen4/euler_shrink.py) (computes the sampler's shrinkage of a perfect model); [first_painters/cgen4/check_v41.py](programs/first_painters/cgen4/check_v41.py) (reruns the painter checks with the new solver)
+
+---
+
+<a id="learned-painter-v5-failed"></a>
+
+## 1.14 A wider, warped retrain painted worse papyrus
+
+*Learned painter · 15 December 2026 · did not work · counted once*
+
+**We asked:** Does retraining the learned painter with a wider repainted area, a smooth-part loss and warped outlines give usable ink?
+
+**What we did:** Two folds were trained on rented GPUs and read once on held-out letters and spots. Afterwards each suspect was tried on the painters' own windows: repainted width, sampler steps, earlier checkpoints.
+
+**What came out:** It failed. Blank papyrus repainted without ink was told from untouched papyrus at AUC .960 [.946, .973] (.5 is guessing); fine texture was 10 to 15 % too strong. Ink in place was 1.66 of real [1.11, 2.03]. The halo width and earlier checkpoints did not explain it; the new training recipe did, part unknown.
+
+**Numbers:**
+
+- Blank repaint against untouched, 17 statistics (AUC): **.960** [.946,.973]
+- Fine texture power, three finest bands: **1.098 / 1.145 / 1.125**
+- Ink strength in place and at a new spot, share of real: **1.66 and 1.19** [1.11,2.03] [.67,1.70]
+- Effect of the training recipe on detection: **+17 %** [13,21]
+
+**Told with it:** Four things changed at once, so the cause is not known. Several pieces of PHerc 0500P2 show the same papyrus, so a place kept back there was not surely unseen.
+
+**Take away:** Change one thing per retrain, and repaint bare papyrus without ink as the control.
+
+**Programs:** [first_painters/cgen4/train5.py](programs/first_painters/cgen4/train5.py) (trains the version 5 painter); [first_painters/cgen4/read_v5.py](programs/first_painters/cgen4/read_v5.py) (one-time read of the held-out checks); [first_painters/cgen4/diag5.py](programs/first_painters/cgen4/diag5.py) (tries each suspect on training windows)
+
+---
+
+<a id="real-ink-reader-too-weak-for-proxy"></a>
+
+## 1.15 No quick reader could measure what paint is worth
+
+*Teaching test · 15 to 16 December 2026 · did not work · counted once*
+
+**We asked:** Can a reader trained on a few hundred real letters read ink on other papyrus well enough to serve as a yardstick for paint?
+
+**What we did:** Three cheap readers were planned: a small network from scratch, a strong public reader briefly fine-tuned, and a linear layer on that reader's features. Each had to show real ink above a moved blank patch before any paint was tried.
+
+**What came out:** The scratch network gained .027, .010 and .042 AUC over chance (faint, mid, strong); the bar was a lower end above .05. The linear layer gained nothing (-.003 to -.016). The scratch network did find moved blank patches, at AUC .89 to .94: the trace of cutting and moving is far easier to learn than ink.
+
+**Numbers:**
+
+- Scratch network, real ink over chance, faint / mid / strong: **+.027 / +.010 / +.042**
+- Same network on moved blank patches (AUC): **.89-.94**
+- Linear layer on a strong reader, gain over its start: **-.003 / -.003 / -.016**
+
+**Told with it:** The fine-tuned reader's own failed read (-.192 to -.154) used labels turned wrongly and does not show that fine-tuning damages it. Several pieces of PHerc 0500P2 show the same papyrus, so a place kept back there was not surely unseen.
+
+**Take away:** Show the yardstick reads real ink before using it on paint; and never train on moved patches without matched moved blanks.
+
+**Later:** On 22 December a label-turning fault was found in the fine-tuned reader's training; the linear reader's labels were right.
+
+**Programs:** [first_painters/proxy/readers.py](programs/first_painters/proxy/readers.py) (the three quick readers); [first_painters/proxy_clean.py](programs/first_painters/proxy_clean.py) (clean read of the scratch reader); [first_painters/proxy_bc.py](programs/first_painters/proxy_bc.py) (fine-tune and linear readers)
+
+---
+
+<a id="what-public-reader-needs-to-answer"></a>
+
+## 1.16 What a strong reader needs to answer to ink
+
+*What readers see · 15 December 2026 · worked · first look*
+
+**We asked:** Which changes to a real-ink crop make the strong public reader Argus V3 stop answering?
+
+**What we did:** Twelve changes of the input were tried on real and blank crops: removing fine or coarse bands, flipping the depth order, scrambling the 2D arrangement, swapping the mean depth profile.
+
+**What came out:** The answer survived a blur of 2 px and was near chance after 8 px. It died when the depth order was flipped (AUC .49 to .50) or the arrangement scrambled (.49 to .51). Swapping the mean depth profile did nothing.
+
+**Numbers:**
+
+- Depth flipped and arrangement scrambled (AUC): **.49-.50 and .49-.51**
+- Blur: **survives 2 px, not 8 px**
+
+**Told with it:** Crops of segments the reader was trained on.
+
+**Take away:** Matching brightness by depth is not enough; the arrangement in the plane and the order in depth must be right.
+
+**Programs:** [tuned_paint/diag0.py](programs/tuned_paint/diag0.py) (input ablations on real and blank crops)
+
+---
+
 <a id="readers-learned-letter-place-not-ink"></a>
 
-## 1.6 Readers learned the letter's place, not its ink
+## 1.17 Readers learned the letter's place, not its ink
 
 *Teaching test · 16 December 2026 · test was faulty · counted once*
 
@@ -195,7 +498,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="paint-only-readers-find-moved-real-ink"></a>
 
-## 1.7 Paint-trained readers find real ink, slightly
+## 1.18 Paint-trained readers find real ink, slightly
 
 *Teaching test · 17 December 2026 · worked in part · counted once*
 
@@ -222,62 +525,9 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 ---
 
-<a id="painted-pairs-neither-help-nor-hurt"></a>
-
-## 1.8 Painted letters added to scarce real ink
-
-*Teaching test · 18 to 19 December 2026 · not shown · counted once*
-
-**We asked:** We wanted to know whether painted letter pairs from our third fixed painter help, or hurt, a reader that has only a quarter of the real ink.
-
-**What we did:** 3D readers trained with a quarter of the real ink were compared with the same readers where 4 bare crops per batch were replaced by painted swap pairs (painter FE3: calculated ink with a measured edge and depth and with neighbouring letters as context). The score is how much the reader prefers a real letter to bare papyrus right beside it, on 1,251 letters of PHerc 0139 in 78 places.
-
-**What came out:** Painted minus not painted was -.0005 [-.0163, +.0154]: no difference shown. The paint is safe to train with by the filed margin of .02, but it is not shown to replace any real ink.
-
-**Numbers:**
-
-- Reader with painted pairs minus reader without (0 = no difference): **-0.0005** [-0.0163, +0.0154]
-- The reader without paint on one half, showing the test can see ink: **+0.0570** [+0.0404, +0.0724]
-- Public scroll no reader trained on (0500P2): **+0.0099** [-0.0197, +0.0396]
-
-**Told with it:** Half of the places had already been read for the same contrast, and the paint's design used test windows of the other half. The training was not exactly repeatable on the rented machines. Several pieces of PHerc 0500P2 show the same papyrus, so a place kept back there was not surely unseen.
-
-**Take away:** 'Not worse' is not 'helps'. Say separately what a paint may be trained with and what it can stand in for.
-
-**Programs:** [first_painters/proxy4/next/train3arms15.py](programs/first_painters/proxy4/next/train3arms15.py) (painter FE3 inside the training loop); [first_painters/proxy4/next/train3mix.py](programs/first_painters/proxy4/next/train3mix.py) (mixes real and painted crops); [first_painters/proxy4/next/read_cpu4.py](programs/first_painters/proxy4/next/read_cpu4.py) (scores all weights and reads the result)
-
----
-
-<a id="two-realism-meters"></a>
-
-## 1.9 Two meters for how real painted ink looks
-
-*Measuring tool · 18 December 2026 · worked in part · counted once*
-
-**We asked:** We wanted a meter that says whether a paint closes the gap between real faint ink and bare papyrus.
-
-**What we did:** The first meter is a logistic on 24 simple CT features that picks which of two sites is real ink, held out by place (751 letters, 66 places). The second is a small paired convolutional network on the same letters. Both have floors made from bare against bare sites, and a gate that must pass before any paint is judged.
-
-**What came out:** The first meter passed its gate narrowly: real ink was told from bare papyrus at .613 [.575, .654] (50 % is guessing). Two smooth paints read .904 and .921, much easier to spot than no paint; no paint form was shown to close the gap. The network's gate failed (.593, not above its ring floor), so it gives no words.
-
-**Numbers:**
-
-- Logistic meter: real ink against bare papyrus (accuracy): **.613** [.575, .654]
-- Smooth additive paint against real (accuracy): **.904** [.871, .935]
-- Network meter: no paint above the ring floor: **+.047** [−.010, +.107]
-- Real ink's brightening just outside the labelled outline (log, 0-2 px): **+.060** [+.020, +.106]
-
-**Told with it:** The logistic meter is far more sensitive to a paint's errors than to its successes, and one of its two letter halves fails the gate alone. The network trained on only about 63 % of the letters per fold.
-
-**Take away:** Test a realism meter on bare-against-bare sites first, and check its power at the real effect size. Painting only inside the label misses ink that extends past it.
-
-**Programs:** [realism/realism.py](programs/realism/realism.py) (24-feature logistic meter); [realism/realism2.py](programs/realism/realism2.py) (paired CNN meter); [realism/paircritic.py](programs/realism/paircritic.py) (reusable paired critic network)
-
----
-
 <a id="brightness-spread-around-real-letters"></a>
 
-## 1.10 Does papyrus vary more around real letters
+## 1.19 Does papyrus vary more around real letters
 
 *What ink does · 17 December 2026 · not shown · counted once*
 
@@ -303,7 +553,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="how-much-faint-label-is-not-ink"></a>
 
-## 1.11 How many faint ink labels are not ink
+## 1.20 How many faint ink labels are not ink
 
 *What readers see · 17 December 2026 · not shown · counted once*
 
@@ -329,7 +579,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="papyrus-under-and-inside-real-ink"></a>
 
-## 1.12 What real ink changes under and inside strokes
+## 1.21 What real ink changes under and inside strokes
 
 *What ink does · 17 to 18 December 2026 · not shown · counted once*
 
@@ -358,7 +608,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="short-runs-as-reader-simulator"></a>
 
-## 1.13 Guessing a reader's result from short training
+## 1.22 Guessing a reader's result from short training
 
 *Measuring tool · 17 December 2026 · worked in part · first look*
 
@@ -385,7 +635,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="predicting-a-reader-without-training"></a>
 
-## 1.14 Guessing how a reader would do, without training
+## 1.23 Guessing how a reader would do, without training
 
 *Measuring tool · 17 December 2026 · worked in part · counted once*
 
@@ -412,7 +662,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="real-grain-painter"></a>
 
-## 1.15 Painted strokes filled with grain from real ink
+## 1.24 Painted strokes filled with grain from real ink
 
 *Mixed ink · 17 December 2026 · built, never tested · first look*
 
@@ -438,54 +688,78 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 ---
 
-<a id="paint-tuned-until-a-reader-likes-it"></a>
+<a id="mixed-papyrus-detail-is-punished"></a>
 
-## 1.16 Paint tuned until a strong reader likes it
+## 1.25 Readers punish mixed papyrus detail
 
-*Calculated ink · 15 December 2026 · did not work · first look*
+*What readers see · 17 December 2026 · worked in part · first look*
 
-**We asked:** We wanted to know whether searching the settings of a training-free painter against a strong public reader (argus3) gives ink that passes as real.
+**We asked:** When one size of detail is swapped between two papyrus spots, how do frozen readers of real ink react?
 
-**What we did:** A painter with about 50 settings edits only the target's own papyrus inside real letter outlines: band gains by depth, small depth shifts, generated texture and edge taper. An evolution search tuned it to the reader's scores on one half of the search data; the other half read it, with random-setting shams of the same change size.
+**What we did:** For faint PHerc 0814 letters, fine, middle or coarse detail was swapped between the letter and a bare spot, and whole bare patches were moved as a control.
 
-**What came out:** The tuned paint fooled the reader (synthetic against blank .94, against real .55, where .5 is indistinguishable) but needed edits of about 34 grey levels rms. 111 texture statistics then told it from real ink at AUC .999. Random shams alone scored .41 to .67 against untouched blank.
+**What came out:** Moving a whole bare patch was harmless (-.003 [-.037, +.027]). Swapping only the fine or middle band took the score well below bare papyrus (.37 and .41 against .50).
 
 **Numbers:**
 
-- Tuned paint and real ink against blank, reader score (AUC): **.94 and .93**
-- Texture statistics separating tuned paint from real (AUC): **.999**
-- Size of edit needed, grey levels rms: **34**
-- Four random shams of equal change size against blank (AUC): **.58, .41, .63, .67**
+- whole bare patch moved: **-.003** [-.037, +.027]
+- score after swapping one band (bare = .50): **FINE .37, MIDDLE .41**
 
-**Told with it:** These are search numbers on data used for tuning; no fresh split was read.
+**Told with it:** An observation made after the fact that decides nothing; faint letters, four readers. No property of ink was shown as needed.
 
-**Take away:** A painter optimised against one reader learns to fool that reader. Always judge with something the search never saw.
+**Take away:** A painter that adds its own texture to a host makes a mixture readers may reject; move whole patches.
 
-**Programs:** [tuned_paint/family2.py](programs/tuned_paint/family2.py) (the training-free painter and its settings); [tuned_paint/ceiling.py](programs/tuned_paint/ceiling.py) (searches settings against the reader, with shams); [tuned_paint/search2.py](programs/tuned_paint/search2.py) (joint search with texture and placement penalties); [tuned_paint/signature.py](programs/tuned_paint/signature.py) (the 111-number texture signature)
+**Programs:** [strength_scale/ingredient/ingredient.py](programs/strength_scale/ingredient/ingredient.py) (builds the band swaps); [strength_scale/ingredient/read_ingredient.py](programs/strength_scale/ingredient/read_ingredient.py) (the reading)
 
 ---
 
-<a id="random-and-physics-brush-painters"></a>
+<a id="painted-pairs-neither-help-nor-hurt"></a>
 
-## 1.17 Two calculated painters never tried on a reader
+## 1.26 Painted letters added to scarce real ink
 
-*Calculated ink · 15 December 2026 · built, never tested · first look*
+*Teaching test · 18 to 19 December 2026 · not shown · counted once*
 
-**We asked:** We wanted two painters not tuned to any reader: a wide random range of physical changes, and a brush using real ink's measured brightening.
+**We asked:** We wanted to know whether painted letter pairs from our third fixed painter help, or hurt, a reader that has only a quarter of the real ink.
 
-**What we did:** DR2b changes the target papyrus inside letter outlines with random effects over wide physical ranges. DR3 adds the measured mean depth profile of ink, a thin surface coat and a tiny lift, times a smooth pressure field. Each has a control with the same change size but no consistent direction.
+**What we did:** 3D readers trained with a quarter of the real ink were compared with the same readers where 4 bare crops per batch were replaced by painted swap pairs (painter FE3: calculated ink with a measured edge and depth and with neighbouring letters as context). The score is how much the reader prefers a real letter to bare papyrus right beside it, on 1,251 letters of PHerc 0139 in 78 places.
 
-**What came out:** Both passed a texture test of control against bare papyrus (bar .60; DR2b .56, .59, .53 for faint, mid, strong). The real-ink readers meant to score them failed first, so neither was ever tested for teaching. A warp for letter variety failed (.755 against a .60 bar).
+**What came out:** Painted minus not painted was -.0005 [-.0163, +.0154]: no difference shown. The paint is safe to train with by the filed margin of .02, but it is not shown to replace any real ink.
 
 **Numbers:**
 
-- control against bare papyrus, texture test, middle strength (bar .60): **.587** [.53, .65]
-- Warped against real letter outlines (bar .60): **.755**
-- DR2 bug found by a mechanical check: draws that edited the whole crop: **9.9 %**
-- Real-ink reader meant to score the families: **failed in all bins**
+- Reader with painted pairs minus reader without (0 = no difference): **-0.0005** [-0.0163, +0.0154]
+- The reader without paint on one half, showing the test can see ink: **+0.0570** [+0.0404, +0.0724]
+- Public scroll no reader trained on (0500P2): **+0.0099** [-0.0197, +0.0396]
 
-**Told with it:** Passing the control test means no visible artefact, not that the paint is like ink. Neither design was blind to the reader used earlier.
+**Told with it:** Half of the places had already been read for the same contrast, and the paint's design used test windows of the other half. The training was not exactly repeatable on the rented machines. Several pieces of PHerc 0500P2 show the same papyrus, so a place kept back there was not surely unseen.
 
-**Take away:** A range filled with 'physics' still needs a real-ink check. Check mechanically that edits stay near the letter.
+**Take away:** 'Not worse' is not 'helps'. Say separately what a paint may be trained with and what it can stand in for.
 
-**Programs:** [tuned_paint/drand2b.py](programs/tuned_paint/drand2b.py) (random-range painter DR2b and its control); [tuned_paint/brush.py](programs/tuned_paint/brush.py) (physics brush DR3 and its control); [tuned_paint/dr_indep_2b.py](programs/tuned_paint/dr_indep_2b.py) (texture test of DR2b)
+**Programs:** [first_painters/proxy4/next/train3arms15.py](programs/first_painters/proxy4/next/train3arms15.py) (painter FE3 inside the training loop); [first_painters/proxy4/next/train3mix.py](programs/first_painters/proxy4/next/train3mix.py) (mixes real and painted crops); [first_painters/proxy4/next/read_cpu4.py](programs/first_painters/proxy4/next/read_cpu4.py) (scores all weights and reads the result)
+
+---
+
+<a id="two-realism-meters"></a>
+
+## 1.27 Two meters for how real painted ink looks
+
+*Measuring tool · 18 December 2026 · worked in part · counted once*
+
+**We asked:** We wanted a meter that says whether a paint closes the gap between real faint ink and bare papyrus.
+
+**What we did:** The first meter is a logistic on 24 simple CT features that picks which of two sites is real ink, held out by place (751 letters, 66 places). The second is a small paired convolutional network on the same letters. Both have floors made from bare against bare sites, and a gate that must pass before any paint is judged.
+
+**What came out:** The first meter passed its gate narrowly: real ink was told from bare papyrus at .613 [.575, .654] (50 % is guessing). Two smooth paints read .904 and .921, much easier to spot than no paint; no paint form was shown to close the gap. The network's gate failed (.593, not above its ring floor), so it gives no words.
+
+**Numbers:**
+
+- Logistic meter: real ink against bare papyrus (accuracy): **.613** [.575, .654]
+- Smooth additive paint against real (accuracy): **.904** [.871, .935]
+- Network meter: no paint above the ring floor: **+.047** [−.010, +.107]
+- Real ink's brightening just outside the labelled outline (log, 0-2 px): **+.060** [+.020, +.106]
+
+**Told with it:** The logistic meter is far more sensitive to a paint's errors than to its successes, and one of its two letter halves fails the gate alone. The network trained on only about 63 % of the letters per fold.
+
+**Take away:** Test a realism meter on bare-against-bare sites first, and check its power at the real effect size. Painting only inside the label misses ink that extends past it.
+
+**Programs:** [realism/realism.py](programs/realism/realism.py) (24-feature logistic meter); [realism/realism2.py](programs/realism/realism2.py) (paired CNN meter); [realism/paircritic.py](programs/realism/paircritic.py) (reusable paired critic network)

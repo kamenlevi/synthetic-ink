@@ -8,12 +8,20 @@
 | 6.2 | [Cut anew, moved whole or left at home](#cut-moved-or-left-in-place) | teaching test | not shown |
 | 6.3 | [More real ink from more places helped](#more-real-places-helped) | teaching test | not shown |
 | 6.4 | [Mixing two inks wears the pattern away](#sums-of-two-inks) | mixed ink | worked in part |
-| 6.5 | [What ink changes, measured on 887 real strokes](#what-ink-changes-in-887-strokes) | what ink does | worked |
-| 6.6 | [Painter 11: noise with the statistics of ink](#painter-11-tuning) | calculated ink | worked in part |
-| 6.7 | [Painter 12: does a good reader see its ink?](#painter-12-seen) | what readers see | did not work |
-| 6.8 | [Painter 12: does calculated ink teach a reader?](#painter-12-teaches) | teaching test | worked in part |
-| 6.9 | [Is any painted stroke a copy of a real one?](#painter-12-no-copies) | measuring tool | worked |
-| 6.10 | [A test of variety that bare papyrus passed too](#painter-12-variety-void) | measuring tool | test was faulty |
+| 6.5 | [Painter 11: noise with the statistics of ink](#painter-11-tuning) | calculated ink | worked in part |
+| 6.6 | [Painted-ink second version, checked and replaced](#painted-ink-second-version-seen) | mixed ink | worked in part |
+| 6.7 | [The more of a piece stays whole, the better](#how-much-of-a-piece-is-left-whole) | what readers see | worked |
+| 6.8 | [A bent copy is still the same picture](#bent-ink-is-not-new-ink) | measuring tool | worked |
+| 6.9 | [Our way of making ink left its own marks](#our-making-leaves-a-mark) | measuring tool | worked in part |
+| 6.10 | [Letting nets choose the ink lifts its score](#nets-choice-lifts-scores) | measuring tool | worked |
+| 6.11 | [Varying the real strokes helps a little, perhaps](#varying-real-strokes-and-mixing-with-made) | teaching test | not shown |
+| 6.12 | [What ink changes, measured on 887 real strokes](#what-ink-changes-in-887-strokes) | what ink does | worked |
+| 6.13 | [Painter 12: does a good reader see its ink?](#painter-12-seen) | what readers see | did not work |
+| 6.14 | [Painter 12: does calculated ink teach a reader?](#painter-12-teaches) | teaching test | worked in part |
+| 6.15 | [Is any painted stroke a copy of a real one?](#painter-12-no-copies) | measuring tool | worked |
+| 6.16 | [A test of variety that bare papyrus passed too](#painter-12-variety-void) | measuring tool | test was faulty |
+| 6.17 | [Right averages, but the reader sees a third](#painter12-averages-right-net-sees-third) | what readers see | did not work |
+| 6.18 | [Painter 12 in simple numbers: strong enough](#painter-12-in-simple-numbers) | calculated ink | worked in part |
 
 The programs lie in `programs/` (those named below, and what they import) and `more-programs/` (all others of these days). They are our working files with paths and names of people taken out, so they show how a thing was done but don't run as they stand.
 
@@ -124,36 +132,9 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 ---
 
-<a id="what-ink-changes-in-887-strokes"></a>
-
-## 6.5 What ink changes, measured on 887 real strokes
-
-*What ink does · 29 December 2026 · worked · counted once*
-
-**We asked:** What does ink change in the scan, compared with the bare papyrus right beside it?
-
-**What we did:** For 887 real strokes of PHerc 0139 (556), 0009B (306) and 0841 (25) we compared ink with the bare papyrus round it: the brightness in each of 17 layers, and the full statistics of the fine pattern, that is how strong every wave is in each layer and how all pairs of layers hang together.
-
-**What came out:** Ink is 2 to 5 greys of 255 brighter, from the written face some 5 to 8 layers in. The fine pattern changes by at most 7 % in any layer, and not in the same way in each scroll.
-
-**Numbers:**
-
-- brightness of ink over bare papyrus, greys of 255: **2 to 5**
-- largest change of the fine pattern in any layer: **7 %**
-
-**Told with it:** These are averages over whole strokes. The marks behind the strokes were made by ink networks on finer scans, not by a person.
-
-**Take away:** Averages of ink are small. A painter that gets them right can still miss what a reader goes by.
-
-**Later:** Painter 12, built from these numbers, was hardly seen by a good reader; see below.
-
-**Programs:** [painter11/stats11.py](programs/painter11/stats11.py) (measures brightness and the full fine pattern of every stroke); [painter11/shape11.py](programs/painter11/shape11.py) (puts the measured kinds of ink together); [painter11/edge11.py](programs/painter11/edge11.py) (tries to measure the edge of real ink)
-
----
-
 <a id="painter-11-tuning"></a>
 
-## 6.6 Painter 11: noise with the statistics of ink
+## 6.5 Painter 11: noise with the statistics of ink
 
 *Calculated ink · 28 to 29 December 2026 · worked in part · first look*
 
@@ -179,9 +160,194 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 ---
 
+<a id="painted-ink-second-version-seen"></a>
+
+## 6.6 Painted-ink second version, checked and replaced
+
+*Mixed ink · 28 December 2026 · worked in part · counted twice*
+
+**We asked:** We wanted to know whether new outlines filled with patches of real ink are seen by the winner's reader like real ones, and seen at all.
+
+**What we did:** On the same 105 places (PHerc 0139 and 0009B) each stroke was scored in place, as ours, and as the prepared papyrus without ink.
+
+**What came out:** Ours .818, real .824, papyrus without ink .531 (.5 = guessing). Simple programs told ours from real at up to .87.
+
+**Numbers:**
+
+- all 105 places: real, ours, without ink: **.824, .818, .531**
+- simple program, ours against real at home: **.87**
+
+**Told with it:** The reader had learned these scrolls and most of the strokes.
+
+**Take away:** Equal scores of the strong reader do not mean that the strokes cannot be told apart.
+
+**Later:** A third version replaced it the same evening.
+
+**Programs:** [laid_ink/work_painted-ink/v2/whole.py](programs/laid_ink/work_painted-ink/v2/whole.py) (whole-window tell-apart); [laid_ink/work_painted-ink/v2/all105.py](programs/laid_ink/work_painted-ink/v2/all105.py) (scores all 105 places)
+
+---
+
+<a id="how-much-of-a-piece-is-left-whole"></a>
+
+## 6.7 The more of a piece stays whole, the better
+
+*What readers see · 28 December 2026 · worked · first look*
+
+**We asked:** We wanted to know how much of one real stroke must stay whole for the winner's reader to see it, using real ink of PHerc 0211, cut or moved.
+
+**What we did:** The same strokes were moved and added to, summed two pieces at a time, or rebuilt from many small patches, and scored by the reader against the strokes in their own place. These strokes were marked with the help of this reader, which flatters all of them.
+
+**What came out:** Left whole, nothing was lost. A sum with weight .8 on one piece scored .857 against .930 at home; twenty or more small patches lost about .12 (.786 against .906). So the reader uses something that hangs together over more than about 24 px. A score of 1 is perfect, .5 guessing.
+
+**Numbers:**
+
+- sums of two pieces against the same at home: **.857 against .930**
+- small patches against home: **.786 against .906, .811 against .933**
+- lost by a sum with .8 of one piece, and by twenty or more small patches: **.07 and .12**
+
+**Told with it:** One scroll, strokes the reader helped to choose; other recipes were not tried at every share.
+
+**Take away:** A reader that sees newly mixed ink less well is reacting to lost structure, not to the new papyrus.
+
+**Programs:** [sameink/count_teach.py](programs/sameink/count_teach.py) (teaching count in the same folder); [sameink/shape.py](programs/sameink/shape.py) (builds strokes from patches)
+
+---
+
+<a id="bent-ink-is-not-new-ink"></a>
+
+## 6.8 A bent copy is still the same picture
+
+*Measuring tool · 28 December 2026 · worked · counted twice*
+
+**We asked:** We wanted to know whether strokes of this scroll's real ink that had been bent count as new ink, since no pixel matched.
+
+**What we did:** For each spot of the ink the best sideways shift of up to 8 px was found and the fine pattern of six layers compared with the first piece in its own place; a wrong piece was the control.
+
+**What came out:** Bent by 4 px only .37 of pixels matched, but with the bend undone the likeness was .95; bent by 7 px .89. A wrong piece reached .19. So bent ink is the same picture.
+
+**Numbers:**
+
+- bent by 4 px: pixel match, then bend undone: **.37 then .95**
+- bent by 7 px: bend undone: **.89** [.72 to .96]
+- sum of two pieces, likeness to the first: **.80**
+
+**Told with it:** 24 strokes a row.
+
+**Take away:** Zero copied pixels does not show new ink; undo the warp before counting.
+
+**Programs:** [sameink/same.py](programs/sameink/same.py) (the sameness work of this folder)
+
+---
+
+<a id="our-making-leaves-a-mark"></a>
+
+## 6.9 Our way of making ink left its own marks
+
+*Measuring tool · 28 to 29 December 2026 · worked in part · first look*
+
+**We asked:** We wanted to know why a small reader learned less from made strokes of this scroll's real ink than from the same strokes in place.
+
+**What we did:** We compared the grain of the bare papyrus with the ink inside a window, the answer of readers to ink and bare in the made windows and at home, and the number of windows without ink.
+
+**What came out:** Half of the first made windows held no ink, so the reader's zero wandered; inside a window made and own tied (.681, .683). In a later food the bare papyrus was 8 % grainier than the ink beside it (1 % at home). For the moved-whole recipe a new bar of the gap between windows gave +.082 with an error of .112, inside the allowed .15.
+
+**Numbers:**
+
+- inside a window, own and made: **.683 and .681** [-.065, +.050]
+- grain of bare papyrus over ink in the made windows: **1.082** [1.030, 1.134]
+- windows with no ink in the first made food: **89 of 178**
+- the same at home: **1.009** [.970, 1.049]
+- gap between the readers, moved-whole recipe: **+.082** error .112
+
+**Told with it:** Looked at after the first number; the grain fault was mended, the gain did not come.
+
+**Take away:** Twin and ink must go through the same steps, and every window must hold ink as often as real ones do.
+
+**Programs:** [sameink/seam.py](programs/sameink/seam.py) (joins pieces); [sameink/mkteach.py](programs/sameink/mkteach.py) (builds the foods)
+
+---
+
+<a id="nets-choice-lifts-scores"></a>
+
+## 6.10 Letting nets choose the ink lifts its score
+
+*Measuring tool · 28 December 2026 · worked · first look*
+
+**We asked:** Before comparing made with real ink on this scroll we wanted to know how much the way the real ink was chosen flatters it.
+
+**What we did:** The ink of one place had been drawn where the winner's map and a second strong reader agree. We drew the same ground with the second reader alone and also compared, on PHerc 0139, windings the winner had learned with windings it had not.
+
+**What came out:** With ink chosen by the second reader alone the published map scored .928 against .970 with both, so about .04 comes from the choice. Learned windings scored no higher than unlearned ones (difference -.053), so memory did not explain the score.
+
+**Numbers:**
+
+- the map's score on ink chosen by the second reader alone: **.928** [.882, .964]
+- learned less never-learned windings, 0139: **-.053** [-.124, +.018]
+
+**Told with it:** The published map, not the engine that scored the made strokes; pieces are few.
+
+**Take away:** If a reader helped to draw your labels, its score on them starts higher than it should.
+
+**Programs:** [sameink/same.py](programs/sameink/same.py) (scoring of the strokes)
+
+---
+
+<a id="varying-real-strokes-and-mixing-with-made"></a>
+
+## 6.11 Varying the real strokes helps a little, perhaps
+
+*Teaching test · 28 December 2026 · not shown · counted twice*
+
+**We asked:** We wanted to know whether changing real strokes of this scroll (size, turn, bend, greys) teaches more, and whether made strokes added to real ones help.
+
+**What we did:** Small throwaway readers were taught three or five times on the real strokes, the same with such changes, the made strokes and real with made together, and judged on other places of the same scroll.
+
+**What came out:** Changing the real strokes added +.025 on the first places, +.008 on a fresh one and +.003 in a later count: little or nothing. Real and made together scored .692, not shown to beat the changed real strokes (-.005). Units are pairs of pixels ranked right.
+
+**Numbers:**
+
+- varying real strokes, first places: **+.025** [+.006, +.043]
+- the same on a fresh place: **+.008** [-.009, +.019]
+- real and made together less varied real: **-.005** [-.029, +.012]
+
+**Told with it:** Few pieces of ink; every place had been used to judge or teach by the end.
+
+**Take away:** Add an arm with the real strokes changed the same way, or you will credit made ink for what plain variation does.
+
+**Programs:** [sameink/count_teach.py](programs/sameink/count_teach.py) (teaching count); [sameink/ink_lesson.py](programs/sameink/ink_lesson.py) (the small-reader lesson)
+
+---
+
+<a id="what-ink-changes-in-887-strokes"></a>
+
+## 6.12 What ink changes, measured on 887 real strokes
+
+*What ink does · 29 December 2026 · worked · counted once*
+
+**We asked:** What does ink change in the scan, compared with the bare papyrus right beside it?
+
+**What we did:** For 887 real strokes of PHerc 0139 (556), 0009B (306) and 0841 (25) we compared ink with the bare papyrus round it: the brightness in each of 17 layers, and the full statistics of the fine pattern, that is how strong every wave is in each layer and how all pairs of layers hang together.
+
+**What came out:** Ink is 2 to 5 greys of 255 brighter, from the written face some 5 to 8 layers in. The fine pattern changes by at most 7 % in any layer, and not in the same way in each scroll.
+
+**Numbers:**
+
+- brightness of ink over bare papyrus, greys of 255: **2 to 5**
+- largest change of the fine pattern in any layer: **7 %**
+
+**Told with it:** These are averages over whole strokes. The marks behind the strokes were made by ink networks on finer scans, not by a person.
+
+**Take away:** Averages of ink are small. A painter that gets them right can still miss what a reader goes by.
+
+**Later:** Painter 12, built from these numbers, was hardly seen by a good reader; see below.
+
+**Programs:** [painter11/stats11.py](programs/painter11/stats11.py) (measures brightness and the full fine pattern of every stroke); [painter11/shape11.py](programs/painter11/shape11.py) (puts the measured kinds of ink together); [painter11/edge11.py](programs/painter11/edge11.py) (tries to measure the edge of real ink)
+
+---
+
 <a id="painter-12-seen"></a>
 
-## 6.7 Painter 12: does a good reader see its ink?
+## 6.13 Painter 12: does a good reader see its ink?
 
 *What readers see · 29 December 2026 · did not work · counted twice*
 
@@ -207,7 +373,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="painter-12-teaches"></a>
 
-## 6.8 Painter 12: does calculated ink teach a reader?
+## 6.14 Painter 12: does calculated ink teach a reader?
 
 *Teaching test · 29 December 2026 · worked in part · counted twice*
 
@@ -235,7 +401,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="painter-12-no-copies"></a>
 
-## 6.9 Is any painted stroke a copy of a real one?
+## 6.15 Is any painted stroke a copy of a real one?
 
 *Measuring tool · 29 December 2026 · worked · counted twice*
 
@@ -261,7 +427,7 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 
 <a id="painter-12-variety-void"></a>
 
-## 6.10 A test of variety that bare papyrus passed too
+## 6.16 A test of variety that bare papyrus passed too
 
 *Measuring tool · 29 December 2026 · test was faulty · void*
 
@@ -280,3 +446,53 @@ The programs lie in `programs/` (those named below, and what they import) and `m
 **Take away:** Ask every test of made ink what plain bare papyrus scores before you set its bar.
 
 **Programs:** [painter11/look12.py](programs/painter11/look12.py) (the 46 numbers and the count)
+
+---
+
+<a id="painter12-averages-right-net-sees-third"></a>
+
+## 6.17 Right averages, but the reader sees a third
+
+*What readers see · 29 December 2026 · did not work · counted once*
+
+**We asked:** The painter of calculated ink was hardly seen by the winner's reader; we checked whether the test or the paint was at fault.
+
+**What we did:** Stored answers were redone window by window and by strength, and the average change in grey, grain and roughness was compared with real ink without any net.
+
+**What came out:** No fault in the test: the order held window by window. At the fixed spread of strengths the paint's averages are .88 of real ink's, at ordinary strength .47, yet the reader takes about a sixth of real ink's step at ordinary strength.
+
+**Numbers:**
+
+- average change against real ink, fixed spread and dial 1: **.88 and .47** [.37, .95] and [.18, .55]
+- step the paint makes in the reader, of real ink's: **about a sixth** .14 of .87
+
+**Told with it:** 150 strokes on eight windings of PHerc 0139; the reading is spent.
+
+**Take away:** What the reader uses in real ink is not in the plain averages.
+
+**Programs:** [painter11/paint11.py](programs/painter11/paint11.py) (the painter); [painter11/food12.py](programs/painter11/food12.py) (builds painted lessons)
+
+---
+
+<a id="painter-12-in-simple-numbers"></a>
+
+## 6.18 Painter 12 in simple numbers: strong enough
+
+*Calculated ink · 29 December 2026 · worked in part · first look*
+
+**We asked:** Where is the gap between painter 12's ink and real ink, if no network is asked?
+
+**What we did:** Round every pixel we took 157 simple numbers: grey, strength of the fine pattern layer by layer, likeness of neighbouring layers, relief, thin lines. A straight-line rule learned on 300 real crops of PHerc 0139 to tell ink from bare papyrus. Then it was asked about the 150 painted strokes that the First Letters winner's reader had seen.
+
+**What came out:** The rule found real ink at .646, painted ink of ordinary strength at .619 and with strengths from .7 to 3.5 at .695; the same places without ink gave .50, which is guessing. So in simple numbers the painted ink is as strong as real ink, and the good reader (.84 on real ink) goes by something these numbers don't hold. Mixing three scrolls blurs what each ink does: that of PHerc 0139 calms the fine pattern at the written face (.96 to .98 of bare papyrus), that of 0009B stirs it (1.04 to 1.07).
+
+**Numbers:**
+
+- real ink, painted ink at ordinary strength, painted with strengths .7 to 3.5: **.646, .619, .695**
+- fine pattern under ink of PHerc 0139 and of 0009B, against bare papyrus: **.96 to .98 and 1.04 to 1.07**
+
+**Told with it:** Made after painter 12's results were known, counted once, on one scroll. The stored numbers were deleted, only the programs are left. It names no cause.
+
+**Take away:** More statistics of this kind won't close the gap. Give each papyrus the ink of its own scroll, and look for structure wider than a pixel's neighbourhood.
+
+**Programs:** [painter12_numbers/feat.py](programs/painter12_numbers/feat.py) (the 157 numbers round every pixel); [painter12_numbers/feat_sum.py](programs/painter12_numbers/feat_sum.py) (the straight-line rule and its scores); [painter12_numbers/patchy.py](programs/painter12_numbers/patchy.py) (how patchy the ink is); [painter12_numbers/shift.py](programs/painter12_numbers/shift.py) (do the labels sit on the ink?); [painter12_numbers/steps_by_scroll.py](programs/painter12_numbers/steps_by_scroll.py) (what each scroll's ink does)
