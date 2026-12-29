@@ -1,0 +1,7 @@
+"""lab notink fast.py SCRIPT ARGS... : runs one of my passed programs unchanged, with lab speed's faster processor maths switched on before it starts (the checker PASS 09:45:57, FAST). Both md5s are asked for; COUNT is printed at the end. 'check' instead of a script: the same crops through both ways (made-up numbers, no papyrus)."""
+import sys, os, hashlib, atexit, runpy; SP = 'LABS/speed/check1'; m = lambda f: hashlib.md5(open(f, 'rb').read()).hexdigest()
+assert m(f'{SP}/fastcpu.py') == '6213c65aa7f6f2dc736f7f442eea0729' and m(f'{SP}/fastcpu.dylib') == 'c2bfad1ff8731e192f163eb4265431d6', 'another fastcpu than the passed one'
+sys.path.insert(0, SP); import torch, fastcpu; torch.set_num_threads(1); a = sys.argv[1:]
+if a[0] != 'check': atexit.register(lambda: print('fastcpu.COUNT', fastcpu.COUNT, flush=True)); fastcpu.on(); sys.argv = a; runpy.run_path(a[0], run_name='__main__')
+else:
+    import numpy as np, time; G = {'__name__': 'j'}; sys.argv = ['jnt', 'none']; exec(open('LABS/notink/code/jnt.py').read().rsplit("if __name__ ==", 1)[0], G); M, px, _ = G['nets'](511, ('START',)); x = np.random.default_rng(1).normal(0, 1, (8, 17, 96, 96)).astype(np.float32); t = time.time(); p = G['ask'](M, torch, x); t1 = time.time(); fastcpu.on(); q = G['ask'](M, torch, x); t2 = time.time(); fastcpu.off(); print(f'8 crops: PyTorch {t1 - t:.2f} s, fast {t2 - t1:.2f} s, largest difference {np.abs(p - q).max():.1e}', fastcpu.COUNT)

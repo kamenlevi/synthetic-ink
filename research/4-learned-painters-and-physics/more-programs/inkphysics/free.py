@@ -1,0 +1,10 @@
+"""free.py K N: is the written face FREE? Per cell of 16 px, from the half-way faces (face2.py), scan only, no label: 0 share of columns with a face, 1 face layer, 2 depth of the dip outside (0 = the next sheet lies on it), 3 grey of the dip, 4 grey of the sheet's peak, 5 roughness of the face, 6 thickness between the half-way faces, 7 grey 2-4 layers outside the face, 8 grey 1-4 layers inside, 9 share of columns with a dip over 25 grey. For the windows of 0139 (open half), 0841, 0009B -> big/FREE/<scroll>_<k>.npz"""
+import sys,os,json,time; sys.path.insert(0,'LABS/inkphysics/code'); import numpy as np,face2 as F2,pub,patch as P
+H=pub.H; A='DISK/Prizes/atra9'; k,n=int(sys.argv[1]),int(sys.argv[2]); c=lambda a:a.reshape(64,8,64,8).mean((1,3)); W=json.load(open(f'{H}/out/OPEN_WINDOWS.json')); L=[('0841','new0841a',i,82.5) for i in range(35)]+[('0009B',p,i,80.5) for p,m in (('new0009b',150),('new0009b2',70)) for i in range(m)]+[('0139',f'y139{r[5]}',r[6],78.,j) for j,r in enumerate(W)]; V={}; t=time.time()
+for q in L[k::n]:
+    nm,p,i,thr=q[:4]; f=f'{H}/big/FREE/{nm}_{p}_{i}.npz'
+    if os.path.exists(f) or (nm=='0139' and not os.path.exists(f'{H}/big/L_a/{q[4]}.npz')): continue
+    if p not in V: V[p]=np.load(f'{A}/{p}/v.npy',mmap_mode='r')
+    v=np.asarray(V[p][i]); hole=(v==0).any(0).reshape(512,2,512,2).any((1,3)); v=v.reshape(17,512,2,512,2).mean((2,4),dtype=np.float32); v[:,hole]=0; fc,dp=F2.half(v,thr,blur=(.5,.9,.9)); bk,_=F2.half(v,thr,side=-1,blur=(.5,.9,.9)); ok=np.isfinite(fc); s=c(ok*1.)+1e-3; m=lambda a:c(np.where(ok,np.nan_to_num(a),0))/s; vf=v.astype(np.float32); y,x=np.indices(fc.shape); at=lambda z:(lambda z,i_:vf[i_,y,x]*(1-z+i_)+vf[i_+1,y,x]*(z-i_))(*(lambda z:(z,z.astype(int)))(np.clip(z,0,15.999))); g=np.where(ok,fc,0); b=m(fc); o2=ok&np.isfinite(bk)&(fc>bk); 0
+    np.savez(f,G=np.stack([s,b,m(dp),m(at(g+3)),m(at(g-2.5)),np.sqrt(np.maximum(m(fc**2)-b*b,0)),c(np.where(o2,fc-np.nan_to_num(bk),0))/(c(o2*1.)+1e-3),m((at(g+2)+at(g+3)+at(g+4))/3),m((at(g-1)+at(g-2)+at(g-3)+at(g-4))/4),m((dp>25)*1.)],-1).astype(np.float32),pk=p,i=i)
+print('DONE',k,f'{time.time()-t:.0f}s')

@@ -1,0 +1,19 @@
+"""seam14.py: THE WEAK POINT: can INK be told from a SEAM (the sheet's surface slid, no ink) in the net's inner numbers, and on which side does REAL ink fall? Stored numbers only. A stroke = the mean of its cells less its crop's middle. Rule: made ink (film + smooth) against seam strokes, windings or surfaces left out in turn, no label. Then real inked cells of the left-out windings, crop by crop, are laid on the same line. AUC 1 = every ink stroke lies on the ink side of every seam, .5 = can't tell. 95 % by strokes. Also: the same rule taught by REAL ink against seams (needs labels; what could be reached)."""
+import sys; sys.path.insert(0,'LABS/inkphysics/code'); import numpy as np,judge5 as J,glob; from scipy.linalg import cho_factor,cho_solve
+f4=np.float32; r=np.random.default_rng(0); mid=J.mid; ST={'all':np.arange(1360),'640':np.arange(640),'384':np.arange(640,1024),'fine':np.arange(1024,1360)}
+def auc(a,b): b=np.sort(b); return float(((np.searchsorted(b,a,'left')+np.searchsorted(b,a,'right'))/2/len(b)).mean())
+def rng(a,b): B=[auc(a[r.integers(0,len(a),len(a))],b[r.integers(0,len(b),len(b))]) for _ in range(1000)]; return f'{auc(a,b):.2f} [{np.percentile(B,2.5):.2f}, {np.percentile(B,97.5):.2f}]'
+for lab,sc,tag,ink in (('FINAL net, 0139','0139','',('str','nf')),('epoch 9, 0139','0139','e9',('film','smooth')),('epoch 9, Paris 4','P4','e9',('film','smooth'))):
+    D=J.load(sc,tag); R,kind,grp,name,cel,wind=(D[k] for k in ('R','kind','grp','name','cel','wind')); seam=[(R[i],cel[i],wind[i]) for i in np.flatnonzero(name=='seam')]; real=[(R[i],cel[i],wind[i]) for i in np.flatnonzero(kind=='real')]
+    if sc=='P4': z=np.load(f'{J.C_}/IN10.npz'); O=[np.load(f) for f in sorted(glob.glob(f'{J.C_}/OUT10e9_[0-9]*.npz'),key=lambda f:int(f.split('_')[-1][:-4]))]; ix=np.concatenate([o['i'] for o in O]); q=np.concatenate([o['rows'] for o in O]); seam=[(q[k].astype(f4),z['cells'][i],z['wind'][i]) for k,i in enumerate(ix) if z['kind'][i]=='seam']
+    made=[(R[i],cel[i],wind[i]) for i in np.flatnonzero(np.isin(name,ink))]; tw=np.concatenate([mid(R[i]) for i in np.flatnonzero(np.isin(name,('twin','mbare')))]); sd=tw.std(0)+1e-6; T=(tw/sd).astype(f4); T-=T.mean(0)
+    def pack(L,mn=3): L=[(((a-np.median(a,0))/sd).astype(f4),c==1,w) for a,c,w in L if (c==1).sum()>=mn]; return np.array([a[o].mean(0) for a,o,_ in L]),np.concatenate([a[o]-a[o].mean(0) for a,o,_ in L]),np.concatenate([[k]*int(o.sum()) for k,(a,o,_) in enumerate(L)]),np.array([w for *_,w in L])
+    M,Se,Re=pack(made),pack(seam),pack(real); print(f'\n{lab}: {len(M[0])} strokes of made ink, {len(Se[0])} seams, {len(Re[0])} crops with real ink')
+    for st,c in ST.items():
+        L=f4(30.*len(c)/1360); sm,ss,sr=(np.zeros(len(x[0])) for x in (M,Se,Re)); rs,rr=np.zeros(len(Se[0])),np.zeros(len(Re[0])); S0=(T[:,c].T@T[:,c]/len(T)).astype(f4)
+        for w in np.unique(np.concatenate([M[3],Se[3],Re[3]])):
+            tr=lambda x:x[3]!=w
+            if (~tr(Se)).sum()==0 and (~tr(Re)).sum()==0 and (~tr(M)).sum()==0: continue
+            def rule(P,Q): cv=lambda x:(lambda e:e.T@e/len(e))(x[1][tr(x)[x[2]]][:,c]); m=P[0][tr(P)][:,c].mean(0)-Q[0][tr(Q)][:,c].mean(0); btw=lambda x:np.cov(x[0][tr(x)][:,c].T); return cho_solve(cho_factor((S0+.5*(cv(P)+cv(Q))+.5*(btw(P)+btw(Q))+L*np.eye(len(c))).astype(f4)),m.astype(f4)),(P[0][tr(P)][:,c].mean(0)+Q[0][tr(Q)][:,c].mean(0))/2
+            v,h=rule(M,Se); [a.__setitem__(~tr(x),(x[0][~tr(x)][:,c]-h)@v) for a,x in ((sm,M),(ss,Se),(sr,Re))]; v,h=rule(Re,Se); rs[~tr(Se)]=(Se[0][~tr(Se)][:,c]-h)@v; rr[~tr(Re)]=(Re[0][~tr(Re)][:,c]-h)@v
+        print(f'  {st:5s} made ink against seam {rng(sm,ss)} | REAL ink against seam, by the rule of MADE ink {rng(sr,ss)}, on the ink side of the middle {np.mean(sr>0):.2f}, seams there {np.mean(ss>0):.2f} | by a rule of real ink {rng(rr,rs)}',flush=True)

@@ -1,0 +1,6 @@
+numpy>=2.0
+scipy>=1.11
+opencv-python-headless>=4.8
+tifffile          # to read ink maps and to read and write .tif stacks
+# zarr>=3         # only to read OME-Zarr
+# matplotlib      # only for figures/make_figures.py

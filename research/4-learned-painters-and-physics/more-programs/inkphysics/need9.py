@@ -1,0 +1,6 @@
+"""need9.py: the reading order of epoch 9's ONE turn under our limit of ten minutes a test (24 Dec, 19:38): only the windows the words of the test page need (parts 0 to 3), then the rehearsal by lot (4), then prints (5). A part = (list, indices, name). The card program and the judge both take it from here."""
+import numpy as np; C='LABS/inkphysics/big/CARD'
+def order():
+    z=np.load(f'{C}/IN.npz'); k,n=z['kind'],z['name']; a=np.flatnonzero((k=='real')|((k=='made')&(n=='twin'))|np.isin(n,('mbare','seam'))); z=np.load(f'{C}/IN5.npz'); s,m=z['sc'],z['name']; b=np.flatnonzero((s=='0139')&np.isin(m,('film','smooth','light','thick','rough','roll'))); d=np.flatnonzero((s=='P4')&np.isin(m,('smooth','light','roll'))); f=np.flatnonzero(np.isin(m,('blur','flat'))); q=np.load(f'{C}/IN4.npz')['name']; c=np.flatnonzero(np.isin(q,('real','turn','twin','thick','thin','rough'))); e=np.arange(len(np.load(f'{C}/IN7.npz')['win'])); return [('',a,'0139'),('5',b,'0139'),('4',c,'P4'),('5',d,'P4'),('7',e,'lot'),('5',f,'prints')]
+def need(sc): return {l:np.concatenate([i for q,i,n in order() if q==l and n==sc]) for l in {q for q,_,n in order() if n==sc}}
+if __name__=='__main__': o=order(); print([(l or '1',len(i),n) for l,i,n in o],'core',sum(len(i) for _,i,n in o[:4]),'all',sum(len(i) for _,i,n in o))

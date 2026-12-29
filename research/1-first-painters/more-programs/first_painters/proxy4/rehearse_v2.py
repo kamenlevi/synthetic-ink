@@ -1,0 +1,17 @@
+""""""
+import sys, os, json, subprocess; O = os.path.abspath(sys.argv[1]); H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import numpy as np, a3data as A, items3, pickd, paintlib; sys.path.insert(0, f'{A.S}/code/cgen4'); import dial; cg5 = items3.cg5; os.makedirs(O); PK = f'{O}/pack'; subprocess.run([sys.executable, '-B', f'{H}/v2items.py', 'test', PK], check=True, stdout=open(f'{O}/v2items.txt', 'w')); z = np.load(f'{PK}/ITEMS_V2.npz'); I, sd = z['items'], z['seeds']; P = cg5.Pack(PK, 0, 'train'); print(len(I), 'items, classes', np.bincount(I[:, 0], minlength=3), 'places', len({P.unit[i] for i in I[:, 3]}), 'scrolls', {P.w[i]['sample'] for i in I[:, 3]})
+ref = dial.ref().REF; ck = {m: A.md5f(f'{A.S}/data/a3speed/kit_paintd/final_w_{m}.pt') for m in (0, 1)}; pl = A.md5f(paintlib.__file__); F = {}; PN = {}; o = []
+for m in (0, 1):
+    for i in pickd.pick(I, m):
+        r = I[i]; K, M, _ = items3.outline(P, r); sl = (slice(r[4], r[4] + 160), slice(r[5], r[5] + 160)); o.append(dict(model=m, item=i, bin=r[0], win=P.names[r[3]], place=P.unit[r[3]], y0=r[4], x0=r[5], seed=sd[i], K=np.packbits(K, axis=-1), M=np.packbits(M, axis=-1)))
+np.savez(f'{O}/ITEMS_D.npz', **{k: np.array([q[k] for q in o]) for k in o[0]}); w = json.dump
+for m in (0, 1):
+    d = f'{O}/V2_m{m}'; os.makedirs(d); fl = {}; rg = np.random.default_rng(m)
+    for s in range(0, len(I), 128):
+        x = []
+        for r in I[s:s + 128]: K, M, _ = items3.outline(P, r); x.append(np.rint((ref[:, None] * K[M][None] * rg.lognormal(0, .3) + rg.normal(0, .3, (17, M.sum()))) * 128).astype(np.int16))
+        n = f'D_V2_m{m}_{s:05d}.npz'; np.savez(f'{d}/{n}', d=np.concatenate(x, 1), off=np.cumsum([0] + [q.shape[1] for q in x]), first=s, tag=f'V2_m{m}'); fl[n] = A.md5f(f'{d}/{n}')
+    w(dict(complete=True, dry=False, w=(1., 2.5)[m], model=m, ckpt_md5=ck[m], items_md5=A.md5f(f'{PK}/ITEMS_V2.npz'), code={'paintlib.py': pl}, device='made up', files=fl), open(f'{d}/PAINT.json', 'w')); w(dict(verdict='PASS', ckpt=ck[m], device='made up'), open(f'{O}/VENUE_{m}.json', 'w')); a, b = [], []
+    for q in (q for q in o if q['model'] == m): M = np.unpackbits(q['M'], axis=-1).astype(bool); X = np.array(P.sv[P.names.index(q['win'])][:, q['y0']:q['y0'] + 160, q['x0']:q['x0'] + 160])[:, M].astype(float); a.append(X + rg.normal(0, 9, X.shape)); b.append(X + rg.normal(0, 9, X.shape))
+    n = f'{O}/D_INPLACE_m{m}.npz'; np.savez(n, ink=np.rint(np.concatenate(a, 1) * 64).astype(np.int16), zero=np.rint(np.concatenate(b, 1) * 64).astype(np.int16), off=np.cumsum([0] + [q.shape[1] for q in a]), item=np.array([q['item'] for q in o if q['model'] == m]), model=m); w(dict(complete=True, dry=False, w=(1., 2.5)[m], model=m, ckpt_md5=ck[m], items_md5=A.md5f(f'{O}/ITEMS_D.npz'), code={'paintlib.py': pl}, device='made up', files={os.path.basename(n): A.md5f(n)}), open(f'{O}/PAINT_D_m{m}.json', 'w')); PN[m] = dict(dir=d, paint=f'{d}/PAINT.json', venue=f'{O}/VENUE_{m}.json', dpaint=f'{O}/PAINT_D_m{m}.json', dfile=n, ckpt=ck[m]); F |= {f'{d}/{k}': v for k, v in fl.items()} | {PN[m][k]: A.md5f(PN[m][k]) for k in ('paint', 'venue', 'dpaint', 'dfile')}
+F |= {f'{PK}/{n}': A.md5f(f'{PK}/{n}') for n in ('ITEMS_V2.npz', 'sv_v.npy', 't_v.npy', 'pap_v.npy', 'MANIFEST_V5.json')} | {f'{O}/ITEMS_D.npz': A.md5f(f'{O}/ITEMS_D.npz')}; w(dict(rehearsal=True, pack=PK, once=f'{O}/ONCE', items_d=f'{O}/ITEMS_D.npz', paintlib=pl, painter=PN, files=F), open(f'{O}/INPUTS.json', 'w'), indent=1); print('INPUTS', A.md5f(f'{O}/INPUTS.json'))

@@ -1,0 +1,6 @@
+"""gaps3_try.py: does the program run, and how long does a film take? One patch, only the added soot is printed, no ruler of the scar."""
+import sys,time,json,resource; sys.argv=['x','none']; sys.path.insert(0,'LABS/inkphysics/code'); import numpy as np,gaps3 as G,mach as M,os
+t=time.time(); B=json.load(open(f'{G.H}/out/GAPS_slopes.json')); FB=json.load(open(f'{G.H}/out/INK_FILM_B.json')); LS=[l for f in ('out/FIRST12.json','out/MORE16.json') for l in json.load(open(f'{G.H}/{f}')) if os.path.exists(f'{G.CA}/{os.path.basename(M.pf(l))}')]
+LB=json.load(open(f'{G.H}/out/BARE92.json')); print('host',LB[0][:5]); b=G.Bare(LB[0]); print('ready',round(time.time()-t,1),'s; free full boxes',int((b.k0==0).sum()),'by stripe set',[int(((b.k0==0)&(b.half==h)).sum()) for h in (0,1)]); c=time.process_time()
+for nm,p in (('S',dict(FB,share=.3,vary=1.3,spot=0.)),('N',dict(FB,share=.3,vary=.05,spot=0.))): f=b.film(p,1); x,y=G.added(b,f,B); print(nm,'boxes',len(x),'added soot mean',round(float((x-y).mean()),2),'variance with less without',round(float(x.var(ddof=1)-y.var(ddof=1)),1),'variance of the added',round(float((x-y).var(ddof=1)),1),'pieces',[(int((k==1).sum()),int((k==0).sum())) for k,_ in G.pieces(b,f,B)],round(time.process_time()-c,1),'core seconds')
+print('peak GB',round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e9,2),round(time.time()-t,1),'s')

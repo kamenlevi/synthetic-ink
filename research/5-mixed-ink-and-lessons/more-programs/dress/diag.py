@@ -1,0 +1,3 @@
+"""diag.py: WHERE the toy test misses: ln strength dressed less host, by wave, with the host's own strength"""
+import sys; sys.path.insert(0, '.'); import dress as D, numpy as np; from test_dress import paper, Fake
+np.set_printoptions(linewidth=200, precision=2, suppress=True); r = np.random.default_rng(1); st = lambda v: D.stats([Fake(v)], r, most=60); a, h, x, hh = st(paper(1, 1.2, 1.2, .65, 18, 70)), st(paper(3, 1.4, 2.4, .8, 25, 85)), paper(2, 1.2, 1.2, .65, 18, 70), st(paper(4, 1.4, 2.4, .8, 25, 85)); g = st(D.Dresser(a, h)(x)); L = lambda q: np.einsum('bazz->ba', q['S']) / 17; print('waves', (1 / D.MID).round(1)); [print(n, np.round(v.T, 2)) for n, v in (('donor', L(a)), ('host', L(hh)), ('dressed', L(g)), ('ln dressed/host', np.log((L(g) + .3) / (L(hh) + .3))))]

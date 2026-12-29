@@ -1,0 +1,2 @@
+import sys, json, time, cProfile, pstats; sys.path.insert(0, 'LABS/ownink'); import own as O, maker as M, quilt as Q
+J = json.load(open(f'{O.H}/sides.json'))['judge']; J['ground'] = J['ground'][:3]; S = M.Side(J, 38, 1); G = Q.guides(most=6); Q.make(S, G, 0, 1); n = int(sys.argv[1]); p = cProfile.Profile(); t = time.process_time(); p.enable(); [Q.make(S, G, i, 1) for i in range(1, n + 1)]; p.disable(); print(f'{(time.process_time() - t) / n * 1e3:.0f} core ms a pair', flush=True); pstats.Stats(p).sort_stats('tottime').print_stats(14)

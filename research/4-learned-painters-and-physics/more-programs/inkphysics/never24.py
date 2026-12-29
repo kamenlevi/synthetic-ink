@@ -1,0 +1,8 @@
+"""never24.py: the numbers quoted in the test page, on ALL stored windings and on those the FINAL net never met by name (out/TAUGHT_0139.json): its answer (log odds, stroke less twin) to the smooth ink (nf), film (str) and to the seam; real inked less bare cells of the same crop. 95 % by windings where there are three or more."""
+import sys,json; sys.path.insert(0,'LABS/inkphysics/code'); import numpy as np,judge5 as J,bench as BE; WD=json.load(open(f'{J.H}/out/WIND.json')); BE.wind=lambda s:WD[s]; T=set(json.load(open(f'{J.H}/out/TAUGHT_0139.json'))['taught']); D=J.load('0139',''); G,kind,grp,name,cel,wind=(D[k] for k in ('G','kind','grp','name','cel','wind')); tw={(kind[i],grp[i]):i for i in np.flatnonzero(np.isin(name,('twin','mbare')))}; nv=np.array([w not in T for w in wind]); r=np.random.default_rng(0)
+def say(lab,v,w):
+    v,w=np.array(v),np.array(w); u=np.unique(w); B=[np.concatenate([v[w==q] for q in r.choice(u,len(u))]).mean() for _ in range(2000)]; print(f'  {lab:34s} {v.mean():+.2f} [{np.percentile(B,2.5):+.2f}, {np.percentile(B,97.5):+.2f}]  {len(v)} places, {len(u)} windings')
+for lab,m in (('ALL stored windings',np.ones(len(nv),bool)),('NEVER MET by name',nv),('TAUGHT',~nv)):
+    print(lab,sorted(set(wind[m].tolist())))
+    for nm in ('nf','str','seam'): i=[k for k in np.flatnonzero((name==nm)&m)]; say({'nf':'smooth ink','str':'film','seam':'seam, no ink'}[nm],[float((G[k]-G[tw[kind[k],grp[k]]])[cel[k]==1].mean()) for k in i],[wind[k] for k in i])
+    i=[k for k in np.flatnonzero((kind=='real')&m) if (cel[k]==1).any() and (cel[k]==2).any()]; say('real ink less bare beside it',[float(G[k][cel[k]==1].mean()-G[k][cel[k]==2].mean()) for k in i],[wind[k] for k in i])

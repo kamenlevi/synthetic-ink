@@ -1,0 +1,6 @@
+"""diff11.py : where does ink's fine pattern differ from the bare papyrus right beside it? 887 crops, each against its own bare: strength by layer and wave length, links between neighbouring layers; mean difference over its error (so many standard errors)."""
+import sys; sys.path[:0]=['LABS/painter11']; import paint11 as PA,numpy as np; S=PA.Styles(); N=24; ky=np.minimum(np.arange(N),N-np.arange(N)); k=np.hypot(ky[:,None],np.arange(13)[None]); B=[('12-24 px',(k>=1)&(k<2)),('6-12',(k>=2)&(k<4)),('4-6',(k>=4)&(k<6)),('3-4',(k>=6)&(k<8)),('2-3',(k>=8)&(k<12.1))]; P=[];C=[]; n=len(S.at)
+for i in range(n):
+    a,b=S.at[i]; A,Q=np.asarray(S.S[a][b]),np.asarray(S.Sb[a][b]); da,dq=(np.einsum('yxaa->yxa',m).real for m in (A,Q)); P.append([np.log(da[m].mean(0)/dq[m].mean(0)) for _,m in B]); l=lambda M,d:np.stack([(M[m][:,np.arange(16),np.arange(1,17)].real.sum(0)/np.sqrt(d[m][:,:16].sum(0)*d[m][:,1:].sum(0))) for _,m in B]); C.append(l(A,da)-l(Q,dq))
+P,C=np.array(P),np.array(C); t=lambda x:x.mean(0)/(x.std(0)/n**.5)
+for (nm,_),p,q,c,d in zip(B,np.exp(P.mean(0)),t(P),C.mean(0),t(C)): print(f'{nm:9s} strength ink/bare by layer',(100*(p-1)).round(0).astype(int).tolist(),'%  errors',q.round(0).astype(int).tolist()); print(f'{"":9s} link to the next layer, ink less bare x100',(100*c).round(0).astype(int).tolist(),' errors',d.round(0).astype(int).tolist())

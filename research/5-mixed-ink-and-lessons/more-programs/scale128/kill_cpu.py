@@ -1,0 +1,10 @@
+"""kill_cpu.py (lab scale128): was the kill test's one read on this Mac's GPU computed right? Twice in December GPU scores here were wrong by up to .8, whole windows at a time (lab history 03:46:45).
+Scores 48 of the 655 letters and their near bare spots again on the PROCESSOR, for every reader, with kill3.py's own functions (md5 pinned), and prints ONLY how far the two agree: no score, no word, nothing about any arm.
+"""
+import sys, os, time, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kill3 as K; W, Q = K.W, K.Q; W.md5f(K.__file__) == '00b749f90bc8e9d06a9eaa257d7f309c' or sys.exit('kill3.py')
+outd, n = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 48; Z = np.load(f'{outd}/SCORES.npz'); R2, px, a2, torch = Q.frozen(); torch.set_num_threads(2); E = K.clear('A'); st = K.stats('A', E['win']); A = np.load(f'{K.LB}/fine/big/F_clearA.npy', mmap_mode='r'); g = np.random.default_rng(893990); wins = g.permutation(sorted(set(E['win']))); k = np.sort([g.choice(np.flatnonzero(E['win'] == w)) for w in wins[:n]])          # one letter a window, so that a window gone wrong can't hide
+(E['win'] == Z['win']).all() or sys.exit('other letters'); M = [(E['sd'][j] <= 0) & W.MID & ~E['bad'][j] for j in k]; X = [np.array(A[k, j]) for j in (0, 1)]; bad = 0; t = time.time()
+for (a, s), f in K.readers(outd).items():
+    m = K.load(f, K.ARMS[a][1] if a in K.ARMS else None, px, a2, 'cpu'); d = [np.abs(K.measure(m, x, st[k], M, 'cpu', bs=4) - Z[f'{a}|{s}|{c}'][k]) for x, c in zip(X, ('letter', 'near'))]; d = np.nan_to_num(np.concatenate(d)); bad += int((d > 1e-3).sum()); print(f'{a} {s}: {len(k)} letters + {len(k)} bare spots in {len(set(E["win"][k]))} windows, largest gap card to processor {d.max():.2e}, over .001: {int((d > 1e-3).sum())} | {time.time() - t:.0f} s, {W.foot():.0f} MB' if hasattr(W, 'foot') else f'{a} {s}: largest gap {d.max():.2e}, over .001: {int((d > 1e-3).sum())} | {time.time() - t:.0f} s', flush=True); del m
+print('CARD = PROCESSOR' if not bad else f'{bad} VALUES DIFFER: THE READ IS NOT TO BE USED until it is found why')

@@ -1,0 +1,87 @@
+{
+ "seen_note": "The reader that won the First Letters prize; it never learned from painted ink. Bars: 95 % ranges",
+ "seen": [
+  {
+   "name": "real ink",
+   "kind": "real",
+   "score": 0.844,
+   "low": 0.795,
+   "high": 0.883
+  },
+  {
+   "name": "painted ink, ordinary strength",
+   "kind": "painted",
+   "score": 0.562,
+   "low": 0.504,
+   "high": 0.624
+  },
+  {
+   "name": "painted ink, strength by lot (0.7 to 3.5)",
+   "kind": "painted",
+   "score": 0.611,
+   "low": 0.547,
+   "high": 0.673
+  }
+ ],
+ "teaches_note": "Small readers taught from nothing, judged on real ink they never saw. Bars: 97.5 % ranges; lines: single starts",
+ "teaches": [
+  {
+   "name": "90 real strokes",
+   "kind": "real",
+   "score": 0.665,
+   "low": 0.633,
+   "high": 0.692,
+   "starts": [
+    0.635,
+    0.661,
+    0.63
+   ]
+  },
+  {
+   "name": "painted ink alone",
+   "kind": "painted",
+   "score": 0.595,
+   "low": 0.562,
+   "high": 0.625,
+   "starts": [
+    0.591,
+    0.576,
+    0.605
+   ]
+  },
+  {
+   "name": "90 real strokes + painted ink",
+   "kind": "painted",
+   "score": 0.649,
+   "low": 0.621,
+   "high": 0.682,
+   "starts": [
+    0.646,
+    0.638,
+    0.648
+   ]
+  },
+  {
+   "name": "90 real strokes + the same papyrus, unpainted",
+   "kind": "bare",
+   "score": 0.608,
+   "low": 0.576,
+   "high": 0.642,
+   "starts": [
+    0.612,
+    0.595,
+    0.611
+   ]
+  },
+  {
+   "name": "all 887 real strokes",
+   "kind": "real",
+   "score": 0.669,
+   "low": 0.64,
+   "high": 0.701,
+   "starts": [
+    0.669
+   ]
+  }
+ ]
+}

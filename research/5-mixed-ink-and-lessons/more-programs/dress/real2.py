@@ -1,0 +1,9 @@
+"""real2.py: WHY one map a roll misses. For four windows of 0841 (judge side): ln strength less the host's by wave, (a) as they are, (b) the roll's map, (c) a map from the window's OWN bare papyrus, left half of the window, judged on the right half. Host 0139: map from 'learn', judged against 'judge'."""
+import sys, time; sys.path.insert(0, '.'); import dress as D, own as O, numpy as np
+t = time.time(); S = {k: dict(np.load(f'out/ST_{k}.npz')) for k in ('0139_learn', '0139_judge', '0841_learn')}; X = lambda w, v, side: type('X', (), dict(cut=O.Win.cut, v=v, bare4=w.bare4 & side, open4=w.open4))(); left = np.zeros((256, 256), bool); left[:, :120] = True; right = np.zeros((256, 256), bool); right[:, 136:] = True; L = lambda q: np.einsum('bazz->baz', q['S']); st = lambda x: D.stats([x], np.random.default_rng(5), most=80, tops=(1, 15)); R = {k: [] for k in 'abc'}; A = D.Dresser(S['0841_learn'], S['0139_learn'])
+for i in (1, 5, 9, 12):
+    w = O.Win('new0841a', i); v = np.asarray(w.v)[:, :512]; w.bare4 = w.bare4.copy(); w.bare4[128:] = False; own = st(X(w, np.asarray(w.v), left)); ref = st(X(w, np.asarray(w.v), right))
+    for k, f in (('a', None), ('b', A), ('c', D.Dresser(own, S['0139_learn']))):
+        u = np.zeros((17, 1024, 1024), np.uint8); u[:, :512] = v if f is None else f(v); q = st(X(w, u, right)); R[k].append(q); print(i, k, len(q['m']), 'patches', D.compare(q, S['0139_judge']), f'{time.time() - t:.0f} s', flush=True)
+np.set_printoptions(precision=2, suppress=True, linewidth=180); h = L(S['0139_judge']); print('waves', (1 / D.MID).round(1))
+for k in 'abc': m = np.mean([L(q) for q in R[k]], 0); print(k, 'all four together: rms ln', round(float(np.sqrt((np.log((m + .3) / (h + .3)) ** 2).mean())), 3), 'by wave', np.log((m + .3) / (h + .3)).mean((1, 2)), 'by layer', np.log((m + .3) / (h + .3)).mean((0, 1)))

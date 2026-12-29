@@ -1,0 +1,7 @@
+""""""
+import argparse, json, os, sys, time; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import numpy as np, train3mix as X; pk, sp, ik, c, s = sys.argv[1:6]; s = int(s); cg5, px, a2, run = X.A.frozen(); X.stem3.add(px, a2); a = argparse.Namespace(pack=pk, split=sp, ink=ik); S = json.load(open(sp)); D, TU, W, src, ink = X.T3.world(a, px, a2, c, s, S, True); g = lambda arm: X.pool(arm, a2, px, D, TU, W, c, s, src, ink); rp = X.T3.pool('RP', a2, px, D, TU, W, c, s, src, None); mb = g('MB'); mx = g('MX'); xs = X.L.pool('XS', a2, px, D, TU, W, c, s, src, ink); T = [0, 0, 0]; keep = [i for i in range(16) if i not in (6, 7, 14, 15)]; n = []
+for k in (0, 1, 2, 777, 19199):
+    B = []; 
+    for i, p in enumerate((mb, mx, xs)): t = time.time(); B.append(p.at(k)); T[i] += time.time() - t
+    R = rp.at(k); assert all((B[0][i] == R[i]).all() for i in (0, 1)), 'MB is not RP'; assert all((B[1][i][keep] == R[i][keep]).all() for i in (0, 1)), 'real crops changed'; assert all((B[1][i][[6, 7, 14, 15]] == B[2][i][[0, 1, 8, 9]]).all() for i in (0, 1)), 'pairs are not XS pairs'; n.append([int((B[1][1][j] == 1).sum()) for j in (6, 14)]); d = np.abs(B[1][0][6] - B[1][0][14]); assert d.max() > 0
+print('MB = RP byte for byte; MX = the same 12 crops + 2 pairs of XS byte for byte; ink px in the first pair', n, '| s per batch MB, MX, XS:', [round(q / 5, 3) for q in T], '| train windows', len(W), 'none of them test:', not set(W) & set(S['cells'][c]['test']))

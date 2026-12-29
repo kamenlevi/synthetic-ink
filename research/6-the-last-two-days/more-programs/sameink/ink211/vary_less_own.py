@@ -1,0 +1,3 @@
+"""own varied less own, looked at AFTER the count (no word of the rule): same pile, same draws as count_final.py"""
+import sys; sys.argv=['x']; s_=open('LABS/sameink/ink211/count_final.py').read().split("print(len(y),'crops'")[0]; exec(s_)
+d=B['ownv']-B['own']; print('own varied less own',round(s(F['ownv'][0],al)-s(F['own'][0],al),3),ci(d),'above 0 in',round(float((d>0).mean()),3),'of the draws'); m=B['made']-B['own']; print('made below own in',round(float((m<0).mean()),3),'of the draws'); print('mean of the five SCORES',{k:round(float(np.mean([s(q,al,21) for q in Q])),3) for k,(P,Q) in F.items()})

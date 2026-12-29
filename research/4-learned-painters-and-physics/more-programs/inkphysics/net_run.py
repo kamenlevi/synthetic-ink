@@ -1,0 +1,6 @@
+"""net_run.py NAME LESSON SEED [shuffle]: teach one small net and store it, then read the shut half's windows of out/NETWIN.json (scan only) -> big/N/map_NAME.npy"""
+import sys,os,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import numpy as np,torch,net as NN,pub
+H=pub.H; A='DISK/Prizes/atra9'; name,les,seed=sys.argv[1],sys.argv[2],int(sys.argv[3]); X=np.load(f'{H}/big/N/{les}_x.npy',mmap_mode='r'); z=np.load(f'{H}/big/N/{les}_y.npz'); Y,M=z['Y'],z['M']; pairs=les.startswith('calc'); w=f'{H}/big/N/net_{name}.pt'
+if len(sys.argv)>4: r=np.random.default_rng(seed); Y=Y.reshape(len(Y)//2,2,8,8).copy(); s=r.random(len(Y))<.5; Y[s]=Y[s][:,::-1]; Y=Y.reshape(-1,8,8); M=np.maximum(M,0)
+if not os.path.exists(w): n=NN.train(X,Y,M,seed=seed,epochs=int(os.environ.get('EP','8')),pairs=pairs,log=name); torch.save(n.state_dict(),w)
+n=NN.Net(); n.load_state_dict(torch.load(w)); n.eval(); L=json.load(open(f'{H}/out/LIST_9c4.json')); idx=json.load(open(f'{H}/out/NETWIN.json')); v={p:np.load(f'{A}/y139{p}/v.npy',mmap_mode='r') for p in 'abcd'}; np.save(f'{H}/big/N/map_{name}.npy',np.stack([NN.read(n,np.asarray(v[L[j][0]][L[j][1]])) for j in idx])); print(name,'READ',len(idx),flush=True)

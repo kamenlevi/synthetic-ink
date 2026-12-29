@@ -1,0 +1,26 @@
+""""""
+import sys, os, json, glob, shutil, subprocess; import numpy as np; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import gate3 as G, a3data as A, fake3, kit3; D = sys.argv[1]; n_ = [0]
+def ok(t, x): n_[0] += 1; print(f'{n_[0]:2d} {t}: {bool(x)}', flush=True); assert x, t
+CK = f'{D}/final_w.pt'; m1 = fake3.painter(CK); os.makedirs(f'{D}/iso'); shutil.copyfile(f'{H}/pod3.py', f'{D}/iso/pod3.py'); R = os.path.dirname(A.S)
+open(f'{D}/iso/sb.txt', 'w').write('(version 1)(allow default)(deny file-read* ' + ' '.join(f'(subpath "{q}")' for q in (A.S, f'{R}/READERWORK', f'{R}/TUNERS', 'DISK/')) + f')(allow file-read* (literal "{G.FOLDS}") (subpath "{os.path.realpath(D)}"))(allow file-read-metadata)')
+def kit(E, name, banked=False, done=None, **k):
+    if not os.path.exists(E): fake3.everything(E, 0, banked, {1: m1})
+    kit3.build(0, CK, f'{E}/start', E, f'{E}/FETCH5_LIST.json', f'{E}/{name}', f'{E}/specs', 1, dry=True, full=True, done=done); return f'{E}/{name}'
+def pod(K, name, mins, E, ev='4', step='1'):
+    p = subprocess.run(['sandbox-exec', '-f', f'{D}/iso/sb.txt', sys.executable, f'{D}/iso/pod3.py', K, f'{D}/{name}', str(mins), '0A', step, '--smoke', f'{E}/pack'], capture_output=True, text=True, cwd=f'{D}/iso', env=dict(os.environ, A3_WORK=f'{D}/w_{name}', A3_EVAL=ev)); r = json.load(open(f'{D}/{name}/RESULT_POD3.json')); print('  ', name, r['status'], p.returncode, len(r['records']), 'records', f"{r['total_s']} s"); r['rc'] = p.returncode; r['log'] = p.stdout + p.stderr; return r
+def redo(K, K2, n, t): shutil.copytree(K, K2); s = t(open(f'{K2}/{n}').read()) if t else None; os.rename(f'{K2}/{n}', f'{D}/moved_{os.path.basename(K2)}') if t is None else open(f'{K2}/{n}', 'w').write(s); M = json.load(open(f'{K2}/MANIFEST.json')); M.pop(n) if t is None else M.update({n: A.md5f(f'{K2}/{n}')}); json.dump(M, open(f'{K2}/MANIFEST.json', 'w')); return K2
+E = f'{D}/plain'; K = kit(E, 'kit')
+r = pod(redo(K, f'{D}/k_nogo', 'GO_A3.json', None), 'nogo', 600, E); ok('no go file: stops at once, before anything else', r['rc'] == 21 and not r['steps']); r = pod(redo(K, f'{D}/k_go0', 'GO_A3.json', lambda s: s.replace('"A3"', 'null')), 'go0', 600, E); ok('go file without a go: stops', r['rc'] == 21); r = pod(redo(K, f'{D}/k_start', 'A3_START.json', lambda s: s + ' '), 'start', 600, E); ok('start file changed after the go: stops', r['rc'] == 21)
+r = pod(redo(K, f'{D}/k_v5', 'VERDICT.txt', lambda s: s.replace(f'{"ink painted in place":27s}: PASS', f'{"ink painted in place":27s}: FAIL')), 'v5', 600, E); ok('v5 check B fails: stops at the gate, nothing painted', r['rc'] == 20 and list(r['steps']) == ['gate']); r = pod(redo(K, f'{D}/k_rec', 'RECIPE_A3.md', lambda s: s + ' '), 'rec', 600, E); ok('another recipe: stops at the gate', r['rc'] == 20)
+full = r = pod(K, 'full', 600, E); ok('whole job: 12 records', r['rc'] == 0 and len(r['records']) == 12); want = set(np.load(f'{D}/full/runs/R__0A__n0__s1.npz').files) - {'meta', 'wins'}; print('   arrays in a record:', sorted(want)); ok('no painted crop leaves the pod: only logs, json, weights and score records', not [p for p in glob.glob(f'{D}/full/**', recursive=True) if os.path.isfile(p) and not (p.endswith(('.log', '.json')) or '/runs/weights/' in p and p.endswith('.pt') or '/runs/' in p and set(np.load(p).files) == {'meta', 'wins', *want})]); 
+m = json.loads(str(np.load(f'{D}/full/runs/S__0A__n5120__s1.npz')['meta'])); ok('each record carries start, recipe, family, all tags, v5 lines, test rules and go', m['recipe'] == A.md5f(f'{K}/RECIPE_A3.md') and m['start'] == A.md5f(f'{K}/A3_START.json') and len(m['tags']) == 3 and fake3.B2 in m['tags'] and len(m['checks']) == 4 and m['test rules'] and m['go'])
+if '--short' not in sys.argv:
+    r = pod(K, 'slow', 20, E); ok('too slow for the limit: stops before painting', r['rc'] == 16 and 'paint' not in r['steps'])
+    last = full
+    for k in range(5):                                                                           # the Mac's load changes: aim again with the newest timing until the limit falls between the first and the last run
+        wv = np.mean([v['s'] for q, v in last['steps'].items() if q.startswith('run_')] or [wv]) + 2; b4 = sum(last['steps'][q]['s'] for q in ('gate', 'fake', 'selftest_paint', 'selftest_train', 'prep', 'paint') if q in last['steps']); t = 6 + (b4 + (2.8 + .4 * k) * wv) / 60; r = last = pod(K, f'wall{k}', round(t, 1), E, '.1')
+        if 0 < len(r['records']) < 12: break
+        if 'paint' not in last['steps']: last = full
+    ok('wall guard: stops in time and keeps the finished records', r['rc'] == 17 and 0 < len(r['records']) < 12 and len(r['records']) + len(r['runs_not_started']) == 12)
+    r2 = pod(kit(E, 'kit_retry', done=(f'{D}/wall{k}/runs', '0A')), 'retry', 600, E); ok('the retry takes them over and finishes the rest', r2['rc'] == 0 and len(r2['records']) == 12 and all(r2['out_md5'][q] == v for q, v in r['out_md5'].items()) and len([s for s in r2['steps'] if s.startswith('run_')]) == 12 - len(r['records']))
+E2 = f'{D}/bank'; r = pod(kit(E2, 'kit', True), 'bank_out', 600, E2); ok('a family with its own outlines: same job, no new code', r['rc'] == 0 and len(r['records']) == 12); print('TEST_POD3 PASS', n_[0])

@@ -1,0 +1,3 @@
+"""save_donors.py SIDE: one painter build -> the donor items' stored outlines and tables, so outline design needs no further build. Donors only (PHerc0139 / PHerc0814 teacher pieces, the painter lab's pool): no real letter of either half, no host, no paint."""
+import sys, os; s = sys.argv[1]; H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, H); a = sys.argv; sys.argv = a[:1]; import dv_measure as DM; sys.argv = a; import numpy as np
+P = DM.Painter(s, f'{H}/dials/DIALS_{s}_v4ro1.json'); np.savez_compressed(f'{H}/out/DONORS_{s}.npz', lab=(np.asarray(P.ink.lab) == 1), I=np.asarray(P.ink.I), MIN=int(P.X15.L.MIN)); print('items', len(P.ink.lab), 'components', len(np.unique(P.ink.I[:, 2])))

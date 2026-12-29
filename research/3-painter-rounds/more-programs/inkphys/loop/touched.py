@@ -1,0 +1,6 @@
+"""Rebuilds which odd-place P4A windows the 08:26-08:28 mock opened, from PLACES_P4.tsv alone (no letter, map or CT is opened). The mock took EVERY admitted real letter of every window in its own LOOP set, so the window list fixes the letters exactly."""
+from common import *; R = list(csv.DictReader(open(PLACES), delimiter='\t')); h = 'P4A'
+pl = sorted({r['place'] for r in R if r['half'] == h}, key=lambda p: hashlib.md5(f'final1221|{p}'.encode()).hexdigest()); fin = set(pl[:round(.4 * len(pl))])          # the first common.py's split
+old = {r['win']: r['place'] for r in R if r['half'] == h and r['place'] not in fin}; t = {w: p for w, p in old.items() if not even(p)}; odd = {r['win']: r['place'] for r in R if r['half'] == h and not even(r['place'])}
+print('mock windows', len(old), '(its log at 08:25: 112 with letters)', 'places', len(set(old.values())), '(97)'); print('odd windows touched', len(t), 'places', len(set(t.values())), '| odd P4A windows never touched', len(odd) - len(t), 'places', len(set(odd.values()) - set(t.values())), '| P4B: none touched')
+f = f'{HERE}/TOUCHED_ODD_P4A.tsv'; open(f, 'w').write('win\tplace\n' + ''.join(f'{w}\t{t[w]}\n' for w in sorted(t))); print(f, md5f(f))

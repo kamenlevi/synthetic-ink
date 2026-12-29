@@ -1,0 +1,3 @@
+""""""
+import sys, os, json, shutil, hashlib; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); K, VN, m = sys.argv[1:4]; t = open(f'{H}/kitpaint.py').read(); a = "json.dump({n: A.md5f(f'{K}/{n}') for n in sorted(os.listdir(K))}, open(f'{K}/MANIFEST.json'"; assert t.count('/v5-plain/ITEMS3_') == 1 and t.count(a) == 1; sys.argv = ['kitpaint.py', K, VN, 'none', m]
+exec(compile(t.replace('/v5-plain/ITEMS3_', '/v2rule/ITEMS3_').replace(a, "shutil.copyfile(f'{A.S}/data/cgen4/pack_v1/FOLDS.json', f'{K}/FOLDS.json'); " + a), 'kitpaint.py', 'exec'), {'__name__': '__main__', '__file__': f'{H}/kitpaint.py'})

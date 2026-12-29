@@ -1,0 +1,7 @@
+"""made-up statistics in clear2's format: planted brightness +5 at layers 8-12, FINE +10 %, a feature shift for the letter and small ones for the plants. Checks that the readers find them and nothing else."""
+import numpy as np
+g = np.random.default_rng(5); O = 'LABS/fine/out'
+for s in 'AB':
+    n = 160; pl = np.array([f'{s}{i // 4}' for i in range(n)]); e = lambda *q: np.exp(g.normal(0, .15, (n, 8) + q)); L = np.zeros((8, 17)); L[[0, 6, 7], 8:13] = 1; base = lambda *q: e(*q) * 100
+    mean = 80 + g.normal(0, 6, (n, 8, 4, 17)) + 5 * L[None, :, None]; fine = base(4, 17) * np.exp(.2 * L)[None, :, None]; cov = np.stack([[(lambda a: a @ a.T / 40)(g.normal(0, 10, (17, 40))) for _ in range(8)] for _ in range(n)]); F = np.repeat(g.normal(0, 1, (n, 1, 619)), 8, 1) * .9 + g.normal(0, .3, (n, 8, 619)); F[:, 0, :60] += .5; F[:, 6, :60] += .5; F[:, 7, :60] += .5; F[:, 6, 60:90] += .5; F[:, 7, 90:120] += .5
+    np.savez(f'{O}/MOCK_{s}_0.npz', idx=np.arange(n), place=pl, mean=mean, fine=fine, mid=base(4, 17), band=base(8, 17), J=np.concatenate([base(2, 17), g.normal(0, 10, (n, 8, 1, 17))], 2), cov=cov, covm=cov, skew=g.normal(0, .3, (n, 8, 17)), kurt=3 * e(17), quant=np.sort(g.normal(0, 10, (n, 8, 9, 17)), 2), patch=e(17), patchmean=e(17), acf=base(6, 2, 17) * .3, sdfine=base(10, 17), sdmid=base(10, 17), sdmean=80 + g.normal(0, 6, (n, 8, 10, 17)), shift=np.stack([80 + g.normal(0, 5, (n, 3, 17)) for _ in range(5)], 1), tcore=g.uniform(200, 255, n), ALL=F, DEEP=F[:, :, :534], deep=np.ones(n, bool))

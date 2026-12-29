@@ -1,0 +1,7 @@
+""""""
+import argparse, json, os, sys; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import numpy as np, fam3d as F; T3, G, A = F.T3, F.G, F.A; pack, split, root, c, s, N = *sys.argv[1:5], int(sys.argv[5]), int(sys.argv[6]); cg5, px, a2, run = A.frozen(); D, TU, W, src, ink = T3.world(argparse.Namespace(pack=pack, split=split, ink=root), px, a2, c, s, json.load(open(split)), True)
+for b in ('S', 'XS'):
+    ink.__dict__.pop('use', None); p = F.pool1(b, a2, px, D, TU, W, c, s, src, ink); R = [p.at(k) for k in range(N)]
+    for v in F.VERS:
+        q = F.pool(f'{b}-{v}', a2, px, D, TU, W, c, s, src, ink); Q = [q.at(k) for k in range(N)]; same = all((a[1] == z[1]).all() for a, z in zip(R, Q)); d = [np.abs(a[0] - z[0]) for a, z in zip(R, Q)]; y = [a[1] for a in R]; w = ink.q0; lev = lambda E: np.mean([float(np.tensordot(w, e[0][j], 1)[e[1][j] == 1].mean()) for e in E for j in range(len(e[0])) if (e[1][j] == 1).any()]); again = F.pool(f'{b}-{v}', a2, px, D, TU, W, c, s, src, ink).at(0)
+        print(f"{c} {b}-{v}: labels equal the reference's {same} | same batch twice, same bytes {(again[0] == Q[0][0]).all()} | changed px at label ink {np.mean([x.max(1)[l == 1].mean() > 0 for x, l in zip(d, y)]):.2f}, mean change there {np.mean([x.max(1)[l == 1].mean() for x, l in zip(d, y)]):.3f}, at label blank {np.mean([x.max(1)[l == 0].mean() for x, l in zip(d, y)]):.4f} | brightness at label ink: reference {lev(R):+.4f}, version {lev(Q):+.4f}", flush=True)

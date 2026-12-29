@@ -1,0 +1,16 @@
+"""lab learned3 manyf.py: a judge with 400 random small 3-D filters (no training of the filters): does a richer look at the pattern tell real clear letters from bare papyrus better than the averages (74 to 78 %)? Each filter: a random depth pattern (1 to 5 layers wide) x a random 5 x 5 patch at one of 3 scales (px 1, 2, 4), on the CT minus its 6 px blur; pooled inside the stroke: mean of the positive part above .7 sd, of the negative part, and the log strength. Ridge on places left out. No paint in the fit, none of our readers.
+make SIDE W NW | read SIDE"""
+import sys, os, time; av = sys.argv[1:]; sys.argv = ['x']; H3 = 'LABS/learned3'; sys.path.insert(0, 'LABS/match/code'); sys.path.insert(0, f'{H3}/code'); import numpy as np
+if av[0] == 'make':
+    import torch, torch.nn.functional as F, l3, wide; from base import Side, core; torch.set_num_threads(1); s, w0, nw = av[1], int(av[2]), int(av[3]); S = Side(s); P = wide.paper(s); g = torch.Generator().manual_seed(919700); n = 400; L = torch.arange(17.).view(1, 17); cen = 3 + 12 * torch.rand(n, 1, generator=g); D = torch.randn(n, 17, generator=g) * torch.exp(-.5 * ((L - cen) / (.4 + 2 * torch.rand(n, 1, generator=g))) ** 2); D = D / D.norm(dim=1, keepdim=True); K = torch.randn(n, 1, 5, 5, generator=g); K = l3.G(K, .6); K = K / K.flatten(1).norm(dim=1).view(-1, 1, 1, 1); sc = torch.arange(n) % 3; O, t = [], time.time(); I = np.arange(S.n)[w0::nw]
+    with torch.no_grad():
+        for i in I:
+            X = S.x(i); x = torch.from_numpy(np.stack([X[0], X[1], X[2], X[3], P[i]])[:, :, 16:112, 16:112].astype(np.float32)); x = (x - l3.G(x, 6.)) / 10.; m = torch.from_numpy(core(S.sd[i])[16:112, 16:112].astype(np.float32))[None, None]; o = []
+            for k in range(3):
+                q = 2 ** k; y = F.avg_pool2d(x, q) * q ** .5 if k else x; mm = (F.avg_pool2d(m, q) > .5).float() if k else m; mm = mm if mm.sum() > 5 else torch.ones_like(mm); J = sc == k; r = F.conv2d(torch.einsum('fl,alhw->afhw', D[J], y), K[J], groups=int(J.sum()), padding=2); N = mm.sum(); av_ = lambda a: (a * mm).sum((2, 3)) / N; o += [av_(F.relu(r - .7)), av_(F.relu(-r - .7)), torch.log(av_(r * r) + 1e-3)]
+            O.append(torch.cat(o, 1).numpy())
+    np.savez(f'{H3}/big/MF_{s}_{w0}.npz', f=np.stack(O), idx=I, place=S.place[I]); print(s, w0, len(I), O[0].shape, f'{time.time() - t:.0f} s')
+else:
+    import glob, grain as Q; boot = Q.mine('judge').boot; J2 = Q.mine('judge2'); s = av[1]; p = [np.load(f) for f in sorted(glob.glob(f'{H3}/big/MF_{s}_*.npz'))]; f = np.concatenate([q['f'] for q in p]); pl = np.concatenate([q['place'] for q in p]); X = J2.prep(f, 300); print(f'side {s}: {len(pl)} letters, {f.shape[-1]} numbers from 400 random filters')
+    for a, b, t in ((1, 0, 'REAL against near bare'), (2, 0, 'REAL against far bare'), (1, 4, 'version 9 against near bare'), (4, 0, 'REAL against version 9'), (1, 2, 'far against near bare'), (2, 3, 'control: far against far')): print(f'   {t:30s} %.3f [%.3f, %.3f]' % boot(J2.judge(X[:, a], X[:, b], pl)[0], pl), flush=True)
+    r, E = J2.judge(X[:, 1], X[:, 0], pl, extra=[X[:, 4]]); print('   the REAL-against-bare rule itself, share of the way from bare to real that version 9 goes: %.2f' % ((E[0] - r[:, 0]).mean() / (r[:, 1] - r[:, 0]).mean()))

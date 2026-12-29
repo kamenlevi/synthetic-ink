@@ -1,0 +1,1 @@
+"""What does the winner's net use? Its answer inside real ink of windings it never learned, for crops changed in one respect (needs the net, 11 s a crop): waves under 3 px taken out; layers averaged in pairs; the film's layers 7-9 replaced by the mean of their neighbours. (written, run only if a core is free)"""

@@ -1,0 +1,9 @@
+"""check12.py PART.. : the test rules point 1, ONE question to the winner's net by the frozen painter (frozen12, paint12), one yes or no: calculated ink (real bare papyrus, changed the way ink changes papyrus; every stroke new; strengths evenly in the logarithm from .7 to 3.5, kinds of ink from all three rolls) against the same window painted by the same hand without ink. And by program: no ink asked for = both windows the same to the last grey."""
+import sys,hashlib,time; a_=sys.argv[1:]; sys.argv=['x']; F='LABS/painter11/frozen12'; assert hashlib.md5(open(F+'/paint11.py','rb').read()).hexdigest().startswith('848e40c9'); sys.path[:0]=[F]; import paint11 as PA,numpy as np; O='DISK/Prizes/SAMEINK/B139T/'; ST=PA.Styles(None); t0=time.time(); f=lambda V,ok:np.where(ok[None],np.clip(np.rint(V),1,255),0).astype(np.uint8); same=[]
+for p in a_:
+    z=np.load(f'DISK/Prizes/PAINTER11/place_1_{p}.npz'); W=[];B=[];G=[]
+    for n in range(len(z['j'])):
+        r=np.random.default_rng([12,int(z['j'][n])]); P0,ff,m,ok=z['P0'][n].astype(np.float32),z['ff'][n],z['m'][n],z['ok'][n]; g=float(np.exp(r.uniform(np.log(.7),np.log(3.5)))); si,sb=ST.draw_rel(r,P0,ff,ok,'0139',g,0.); w,b=PA.paint12(P0,ff,m,ok,si,sb['S'],r); c=np.s_[:16,16:144,16:144]; W.append(f(w,ok)[c]); B.append(f(b,ok)[c]); G.append(g)
+        if n<3: w0,b0=PA.paint12(P0,ff,m,ok,sb,sb['S'],r); same.append(int(np.abs(f(w0,ok).astype(int)-f(b0,ok)).max()))
+    np.savez(f'{O}p12_{p}.npz',ours=np.stack(W),twin=np.stack(B),real=z['real'],none=z['none'],mask=z['m'][:,16:144,16:144],mask0=z['mask0'],info=np.stack([z['j'],z['host'],z['host']],1),piece=z['piece'],sources=np.array([f'{g:.2f}' for g in G]))
+print(a_,'painted',round(time.time()-t0),'s | no ink asked for: largest difference between the two windows, greys:',max(same),'on',len(same),flush=True)

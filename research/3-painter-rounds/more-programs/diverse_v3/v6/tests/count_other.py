@@ -1,0 +1,3 @@
+"""count_other.py: the same neighbour count on ROUND 0's v4 PAINTED crops (v4/r1, 'other' = host's teacher ink + the pair's second letter + the donor's own neighbours, as the test saves it). Counts only, no feature, no score."""
+import numpy as np, cv2; V = 'LABS/diverse_v3/v4/r1/PAINT_v4ro1_'; el = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41))
+for h, f in (('P4A', 'P4A.npz'), ('P4B', 'P4B_par.npz')): z = np.load(V + f); o, K = z['other'], z['K']; a = o.any((1, 2)); n = np.array([(cv2.dilate(k.astype(np.uint8), el).astype(bool) & q).any() for k, q in zip(K, o)]); print(h, len(o), f'painted v4 crops with other ink {a.mean():.3f}, within 20 px {n.mean():.3f}, median cover where some {np.median(o[a].mean((1, 2))):.3f}')

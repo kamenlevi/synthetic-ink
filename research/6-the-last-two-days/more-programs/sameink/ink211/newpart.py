@@ -1,0 +1,7 @@
+"""newpart.py TAG .. : inside our outlines, the ink that is one piece left as it is at home, and the ink that was brought from OTHER pieces: does the best net see the second as well as the first?"""
+import sys,glob,numpy as np,cv2; from scipy.stats import rankdata; B='DISK/Prizes/SAMEINK/B211/'; O='LABS/sameink/run/b211-'
+def auc(a,b): q=rankdata(np.r_[a,b]); return (q[:len(a)].sum()-len(a)*(len(a)+1)/2)/len(a)/len(b)
+for t in sys.argv[1:]:
+    Z=[np.load(f) for f in sorted(glob.glob(f'{B}{t}_[0-9].npz'))]; W={k:np.concatenate([z[k] for z in Z]) for k in ('real','ours','mask')}; n=len(W['mask']); y=np.load(f'{O}{t}_out.npy').reshape(4,n,96,96); s=np.s_[16:112,16:112]; same=[];new=[];none=[]
+    for k in range(n): d=np.abs(W['ours'][k].astype(int)-W['real'][k].astype(int)).max(0)<=2; d=cv2.morphologyEx(d.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))>0; m=W['mask'][k]; a=(m&d)[s]; b=cv2.erode((m&~d).astype(np.uint8),np.ones((5,5),np.uint8))[s]>0; same.append(y[1][k][a]); new.append(y[1][k][b]); none.append(y[3][k][m[s]])
+    c=np.concatenate(none)[::5]; S,N=np.concatenate(same)[::5],np.concatenate(new)[::3]; print(t,n,'strokes | left as it was:',round(float(auc(S,c)),3),'mean',round(float(S.mean()),2),'| brought from other pieces:',round(float(auc(N,c)),3),'mean',round(float(N.mean()),2),'px share',round(sum(map(len,new))/(sum(map(len,new))+sum(map(len,same))),2),'| no ink mean',round(float(c.mean()),2))

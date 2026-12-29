@@ -1,0 +1,11 @@
+"""control.py f1 : the checker's control (18:09:14): the same windows, but the ink that was brought from OTHER pieces taken out again, its place left as bare fitted papyrus. How much of the net's answer there is only the haze of the untouched piece beside it?"""
+import sys,glob,os,time,numpy as np,cv2; from scipy.stats import rankdata; B='DISK/Prizes/SAMEINK/B211/'; O='LABS/sameink/run/'; t=sys.argv[1]
+def auc(a,b): q=rankdata(np.r_[a,b]); return (q[:len(a)].sum()-len(a)*(len(a)+1)/2)/len(a)/len(b)
+Z=[np.load(f) for f in sorted(glob.glob(f'{B}{t}_[0-9].npz'))]; W={k:np.concatenate([z[k] for z in Z]) for k in ('real','ours','twin','mask')}; n=len(W['mask']); D=[]; C=[]
+for k in range(n):
+    d=np.abs(W['ours'][k].astype(int)-W['real'][k].astype(int)).max(0)<=2; d=cv2.morphologyEx(d.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3),np.uint8)); d=cv2.morphologyEx(d,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))>0; v=cv2.GaussianBlur(cv2.dilate(d.astype(np.uint8),np.ones((3,3),np.uint8)).astype(np.float32),(0,0),1.2)[None]; C.append(np.clip(np.rint(v*W['ours'][k]+(1-v)*W['twin'][k]),0,255).astype(np.uint8)); D.append(d)
+f=f'{O}ctl-{t}'; np.save(f+'_win.t.npy',np.stack(C)); os.replace(f+'_win.t.npy',f+'_win.npy'); t0=time.time()
+while not os.path.exists(f+'_out.npy') and time.time()-t0<400: time.sleep(2)
+y=np.load(f'{O}b211-{t}_out.npy').reshape(4,n,96,96); c=np.load(f+'_out.npy'); s=np.s_[16:112,16:112]; P=dict(added=[],bare_there=[],home_there=[],none=[])
+for k in range(n): b=cv2.erode((W['mask'][k]&~D[k]).astype(np.uint8),np.ones((5,5),np.uint8))[s]>0; P['added'].append(y[1][k][b]); P['bare_there'].append(c[k][b]); P['home_there'].append(y[0][k][b]); P['none'].append(y[3][k][W['mask'][k][s]])
+N=np.concatenate(P['none'])[::5]; print(t,n,'windows; at the px that got ink from other pieces:',{k:(round(float(auc(np.concatenate(P[k])[::3],N)),3),round(float(np.concatenate(P[k]).mean()),3)) for k in ('added','bare_there','home_there')},'untouched places mean',round(float(N.mean()),3)); q=np.array([P['added'][k].mean()-P['bare_there'][k].mean() for k in range(n) if len(P['added'][k])>30]); print('ink there raises the answer in',int((q>0).sum()),'of',len(q),'strokes, by',round(float(q.mean()),3),'+-',round(float(q.std()/len(q)**.5),3))

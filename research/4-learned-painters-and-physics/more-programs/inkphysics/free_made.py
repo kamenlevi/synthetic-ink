@@ -1,0 +1,14 @@
+"""free_made.py SCROLL SPEC.json: does MADE ink change the face as real ink does? The numbers of free.py (dip outside, sheet's peak, thickness between the half-way faces, free share ..) before and after ink is laid on 6 windows; change inside the strokes (cells wholly inked) in spreads of bare cells, beside real ink's course (inside the stroke, over 12 px in). SPEC as for d2_face.py."""
+import sys,json,os,time; sys.path.insert(0,'LABS/inkphysics/code'); import numpy as np,face2 as F2,ink,pub,rd
+H=pub.H; A='DISK/Prizes/atra9'; nm=sys.argv[1]; sp=json.load(open(sys.argv[2])); c=lambda a:a.reshape(64,8,64,8).mean((1,3)); K9=(('sb',1.0),('s',1.1075),('E',116.),('true',1245.)); Mx={'0139':{},'0841':dict(thr=82.5,air=49.5),'0009B':dict(thr=80.5,K=K9,air=47.5)}[nm]; thr=Mx.get('thr',78.); NM=['has a face','face layer','DIP','grey+3','PEAK','roughness','THICKNESS','GREY OUTSIDE','grey inside','FREE share']
+RE={'0009B':'real, inside: dip +.44, peak +.42, thickness -.25, grey outside -.05, free +.35, roughness -.18, face +.15','0841':'real, inside: dip +.16, peak -.12, thickness -.17, grey outside -.14, free +.17','0139':'real, inside: dip +.17, peak +.15, thickness +.06, grey outside .00, free -.01'}[nm]
+def free(v):
+    hole=(v==0).any(0).reshape(512,2,512,2).any((1,3)); u=v.reshape(17,512,2,512,2).mean((2,4),dtype=np.float32); u[:,hole]=0; fc,dp=F2.half(u,thr,blur=(.5,.9,.9)); bk,_=F2.half(u,thr,side=-1,blur=(.5,.9,.9)); ok=np.isfinite(fc); s=c(ok*1.)+1e-3; m=lambda a:c(np.where(ok,np.nan_to_num(a),0))/s; y,x=np.indices(fc.shape); at=lambda z:(lambda z,i_:u[i_,y,x]*(1-z+i_)+u[i_+1,y,x]*(z-i_))(*(lambda z:(z,z.astype(int)))(np.clip(z,0,15.999))); g=np.where(ok,fc,0); b=m(fc); o2=ok&np.isfinite(bk)&(fc>bk)
+    return np.stack([s,b,m(dp),m(at(g+3)),m(at(g-2.5)),np.sqrt(np.maximum(m(fc**2)-b*b,0)),c(np.where(o2,fc-np.nan_to_num(bk),0))/(c(o2*1.)+1e-3),m((at(g+2)+at(g+3)+at(g+4))/3),m((at(g-1)+at(g-2)+at(g-3)+at(g-4))/4),m((dp>25)*1.)],-1)
+WI={'0841':[2,7,12,17,22,27],'0009B':[3,21,40,62,85,101]}.get(nm); L=[]
+for i in WI: p='new0841a' if nm=='0841' else 'new0009b'; z=np.load(f'{H}/big/D2/{p}_{i}.npz'); v=rd.win(f'{A}/{p}/v.npy',i); L.append((i,v,np.unpackbits(z['m'])[:1<<20].reshape(1024,1024).astype(bool),z['full']>.9,free(v),F2.half(v,thr)[0],ink.face(v,thr)))
+sd=np.sqrt(np.mean([g[g[...,0]>.3].var(0) for *_,g,_,_ in L],0)); print(f'PHerc {nm}. {RE}'); t=time.time()
+for k,(par,fc) in sp.items():
+    par={a:tuple(x) if isinstance(x,list) else x for a,x in par.items()}; D=[]
+    for i,v,mk,full,g,hf,raw in L: f=(hf if fc.get('kind')=='half' else raw)+fc.get('shift',0.); d,_,_=ink.change(v,mk,dict(par,**Mx),seed=int(i),f=f.astype(np.float32)); e=free(np.where(v>0,np.clip(np.rint(v+d),1,255),0).astype(np.uint8)); q=full&(g[...,0]>.3); D.append(((e-g)/sd)[q])
+    m=np.concatenate(D).mean(0); print(f'  {k:28s}',', '.join(f'{n} {x:+.2f}' for n,x in zip(NM,m)),f'{time.time()-t:.0f}s',flush=True)

@@ -1,0 +1,10 @@
+"""lab endless air139.py: do 0139's windows differ in real brightness, or only in their share of air? Raw grey of bare papyrus px (low map), 22 windows, no reader. Two peaks of a mix of two bells = air, papyrus."""
+import sys; sys.path.insert(0, 'LABS/endless/code'); import numpy as np, food139 as F
+M = F.M139(); R = []
+for w in range(len(M.wins)):
+    v = np.asarray(M.V[M.row[w]][:, ::8, ::8]).ravel(); v = v[v > 0].astype(float); m = np.array([np.quantile(v, .1), np.quantile(v, .8)]); s = np.array([15., 15.]); p = np.array([.5, .5])
+    for _ in range(200): e = p * np.exp(-(v[:, None] - m) ** 2 / 2 / s ** 2) / s + 1e-12; e /= e.sum(1, keepdims=True); n = e.sum(0); m = (e * v[:, None]).sum(0) / n; s = np.sqrt((e * (v[:, None] - m) ** 2).sum(0) / n).clip(3); p = n / len(v)
+    R.append((M.q[w][0], M.q[w][1], *m, p[0], *s))
+R = np.array(R); np.set_printoptions(precision=1, suppress=True, linewidth=150); print('median, IQR, air, papyrus, share of air, spread of air, of papyrus'); print(R)
+c = lambda a, b: np.corrcoef(R[:, a], R[:, b])[0, 1]; print('range air %.0f to %.0f, papyrus %.0f to %.0f' % (R[:, 2].min(), R[:, 2].max(), R[:, 3].min(), R[:, 3].max())); print('likeness of median with: air %.2f, papyrus %.2f, share of air %.2f' % (c(0, 2), c(0, 3), c(0, 4)))
+a = [(R[i, 2] - R[i, 0]) / R[i, 1] * R[j, 1] + R[j, 0] for i in range(len(R)) for j in range(len(R)) if i != j]; b = [(R[i, 3] - R[i, 0]) / R[i, 1] * R[j, 1] + R[j, 0] for i in range(len(R)) for j in range(len(R)) if i != j]; print('SCALED as join2 does: air lands at %.0f to %.0f (5 to 95 %%), papyrus %.0f to %.0f' % (*np.quantile(a, (.05, .95)), *np.quantile(b, (.05, .95)))); print('gap piece to host, rms: air scaled %.1f raw %.1f | papyrus scaled %.1f raw %.1f' % (np.sqrt(np.mean([(x - R[j, 2]) ** 2 for x, j in zip(a, [j for i in range(len(R)) for j in range(len(R)) if i != j])])), np.sqrt(2) * R[:, 2].std(), np.sqrt(np.mean([(x - R[j, 3]) ** 2 for x, j in zip(b, [j for i in range(len(R)) for j in range(len(R)) if i != j])])), np.sqrt(2) * R[:, 3].std()))

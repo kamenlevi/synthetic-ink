@@ -1,0 +1,42 @@
+"""lab learned4 food_v11.py: the folder of moved real strokes for Atra v11, in lab ink0211's form (13:36:36). Never leaves this Mac.
+make GROUND OUT PAIRS SEED : GROUND = a folder of bare crops in the same form (x.npy, y.npy, src.npy, INFO.json): lab ink0211's crops of the pieces the judge drew as ground; nothing else of 0211 is opened here. y 0 = bare, 255 = unknown (the judge: argus3's strongest 5 % + 16 px).
+OUT: x.npy uint8 (2 PAIRS, 17, 256, 256), rows 2i = with ink, 2i + 1 = its bare twin; y.npy: inside the outline 1 / 0, up to 12 px outside it 255, elsewhere the ground's own y; pair.npy: 2i -> 2i + 1, twins -1; src.npy = the ground crop's; INFO.json. Up to two letters a crop, each on papyrus that is visible and not unknown.
+The donors' frame: 0139's sheets lie round layer DON, the ground's round layer GRO (both read on bare papyrus, medians); every patch goes GRO - DON layers deeper, one number for the whole folder.
+check OUT GROUND : twin = letter outside the outlines + 6 px; both = the ground there; labels; holes; how many equally used letters it is worth | mock OUT N : a made-up ground from 0139 (setting C), to try all this without 0211"""
+import os, sys, json, time, resource; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import v11ink as V, numpy as np, hashlib; md5 = lambda p: hashlib.file_digest(open(p, 'rb'), 'md5').hexdigest(); Q, OUTR = 256, 12
+class Rows:
+    """rows of an .npy read or written one by one, so that no file pages pile up in memory"""
+    def __init__(s, f, shape=None):
+        if shape is None: s.h = open(f, 'rb'); v = np.lib.format.read_magic(s.h); s.shape, o, s.t = np.lib.format.read_array_header_1_0(s.h) if v == (1, 0) else np.lib.format.read_array_header_2_0(s.h); assert not o
+        else: s.h = open(f, 'wb'); s.shape, s.t = shape, np.dtype(np.uint8); np.lib.format.write_array_header_1_0(s.h, dict(descr='|u1', fortran_order=False, shape=shape))
+        s.o = s.h.tell(); s.n = int(np.prod(s.shape[1:])) * s.t.itemsize
+    def __len__(s): return s.shape[0]
+    def __getitem__(s, k): s.h.seek(s.o + (int(k) % len(s)) * s.n); return np.frombuffer(s.h.read(s.n), s.t).reshape(s.shape[1:])
+    def add(s, a): assert a.dtype == s.t and a.shape == s.shape[1:]; s.h.write(a.tobytes())
+def frame(b): return float(np.median([V.top(np.asarray(b.spot(i, 1)).astype(np.float32).mean((1, 2))) for i in b.ok]))
+def make(ground, out, pairs, seed):
+    t0 = time.time(); pairs, seed = int(pairs), int(seed); GX, GY, S = Rows(f'{ground}/x.npy'), Rows(f'{ground}/y.npy'), np.load(f'{ground}/src.npy', allow_pickle=False); I = json.load(open(f'{ground}/INFO.json')); M = V.Maker(); b = M.b; rng = np.random.default_rng([972310, seed]); os.makedirs(out, exist_ok=True); assert not os.path.exists(f'{out}/x.npy'), 'there is food already'; assert 2 * pairs <= 1500, 'at most 1,500 crops a folder'
+    q = [k for k in range(len(GX)) if (GY[k] == 0).mean() > .5]; tp = [V.top(np.asarray(GX[k])[:, np.asarray(GY[k]) == 0].astype(np.float32).mean(1)) for k in q[::max(len(q) // 200, 1)]]; GRO, DON = float(np.median(tp)), frame(b); dl = int(round(GRO - DON)); print(f'{len(q)} of {len(GX)} ground crops usable; sheets round layer {GRO:g} there, {DON:g} in 0139: every patch {dl:+d} layers', flush=True); assert abs(dl) <= 4
+    order = np.concatenate([rng.permutation(q) for _ in range(int(np.ceil(2 * pairs / len(q))) + 1)]); X = Rows(f'{out}/x.npy.part', (2 * pairs, 17, Q, Q)); Y = np.empty((2 * pairs, Q, Q), np.uint8); src, L, n, tried = [], [], 0, 0
+    while n < pairs:
+        k = int(order[tried]); tried += 1; h, g = np.array(GX[k]), np.array(GY[k]); seen = (h > 0).all(0); free = seen & (g == 0); A, B, yi, yb, got = h.copy(), h.copy(), np.where(seen, g, 255).astype(np.uint8), np.where(seen, g, 255).astype(np.uint8), []
+        for _ in range(2):
+            r = M.put(h, free, rng, tries=12, dl=dl)
+            if r is None: continue
+            m = r['sd'] <= V.RIM; A[:, m], B[:, m] = r['ink'][:, m], r['bare'][:, m]; ne = r['sd'] <= OUTR; yi[ne], yb[ne] = 255, 255; yi[r['K']], yb[r['K']] = 1, 0; free &= r['sd'] > 26; got.append([r['letter'], r['spot'], r['turn'], *r['at'], int(r['K'].sum())])
+        if not got: assert tried < len(order), 'the ground has too little free papyrus'; continue
+        X.add(A); X.add(B); Y[2 * n], Y[2 * n + 1] = yi, yb; src += [str(S[k])] * 2; L += [[n, k, *z] for z in got]; n += 1
+        if n % 100 == 0: print(n, f'pairs, {time.time() - t0:.0f} s', flush=True)
+    X.h.close(); os.rename(f'{out}/x.npy.part', f'{out}/x.npy'); np.save(f'{out}/y.npy', Y); np.save(f'{out}/pair.npy', np.array([v for i in range(pairs) for v in (2 * i + 1, -1)], np.int32)); np.save(f'{out}/src.npy', np.array(src)); L = np.array(L); np.save(f'{out}/letters.npy', L); u = np.bincount(b.mid[L[:, 2]], minlength=b.mid.max() + 1); w = np.bincount(b.mid[L[:, 2]], L[:, 7], b.mid.max() + 1); cuts = np.unique(L[:, 2])
+    json.dump(dict(name='lab learned4_' + os.path.basename(out), what=f"whole real strokes of 0139 (labels on the ink) in 0211's look on {I.get('name', 'the ground')}, each with its bare twin; columns of letters.npy: pair, ground crop, letter, bare spot, turn, y, x, ink px", x_md5=md5(f'{out}/x.npy'), y_md5=md5(f'{out}/y.npy'), donors=dict(marks=int((u > 0).sum()), cuts=len(cuts), equal_marks=round(float(w.sum() ** 2 / (w ** 2).sum())), places=len(set(b.place[cuts])), pieces=len({v.split('_')[2] for v in b.win[cuts]}), windows=sorted(set(b.win[cuts].tolist())), most_used=int(u.max())), grounds=dict(folder=ground, x_md5=I.get('x_md5'), pieces=I.get('grounds') or I.get('pieces') or sorted(set(src))), layers_deeper=dl, code=dict(food_v11=md5(os.path.abspath(__file__)), v11ink=md5(V.__file__)), price='nothing taught with it is ever scored on 0139; never leaves this Mac'), open(f'{out}/INFO.json', 'w'), indent=1); print(f'{n} pairs, {len(L)} letters laid, {int((u > 0).sum())} different marks, most used {u.max()} times, {time.time() - t0:.0f} s, peak {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9:.2f} GB')
+def check(out, ground):
+    ok = []; say = lambda n, v: (ok.append(bool(v)), print('PASS' if v else 'FAIL', n, flush=True)); X, Y, GX, GY = (Rows(f) for f in (f'{out}/x.npy', f'{out}/y.npy', f'{ground}/x.npy', f'{ground}/y.npy')); P, L, S = (np.load(f'{out}/{k}.npy') for k in ('pair', 'letters', 'src')); b = V.Bank(); I = json.load(open(f'{out}/INFO.json')); bad = np.zeros(6, int); d = []
+    for i in range(0, len(X), 2):
+        z = L[L[:, 0] == i // 2]; k = int(z[0, 1]); h, g = np.asarray(GX[k]), np.asarray(GY[k]); sd = np.full((Q, Q), 99., np.float32)
+        for q in z: y, x = q[5], q[6]; o = sd[y:y + 128, x:x + 128]; np.minimum(o, V.FL[q[4]](b.sd[q[2]]), out=o)
+        A, B, a, t = np.asarray(X[i]).astype(int), np.asarray(X[i + 1]).astype(int), np.asarray(Y[i]), np.asarray(Y[i + 1]); far = sd >= V.RIM; bad += [(A[:, far] != h[:, far]).any(), (B[:, far] != h[:, far]).any(), ((a == 1) & (sd > 0)).any() or (t == 1).any() or ((t == 0) != (a <= 1)).any(), ((a[sd > OUTR] != np.where((h > 0).all(0), g, 255)[sd > OUTR])).any(), ((A > 0).any(0) & ~(A > 0).all(0) & (h > 0).all(0)).any(), ((sd <= 0) & (g == 255)).any()]; d.append((A - B)[:, a == 1].mean(1))
+    for n, v in zip(('with ink: outside outline + 6 px the ground itself', 'twin: the same', 'labels: ink only inside outlines, twin 0 there, else equal', 'labels elsewhere are the ground\'s', 'no new holes', 'no letter on unknown papyrus'), bad): say(f'{n} ({v} faults)', v == 0)
+    say('pair numbers and md5s', all(P[::2] == np.arange(1, len(P), 2)) and all(P[1::2] == -1) and md5(f'{out}/x.npy') == I['x_md5'] and md5(f'{out}/y.npy') == I['y_md5']); print('ink minus twin, grey, by layer', np.mean(d, 0).round(1).tolist()); print({k: I['donors'][k] for k in ('marks', 'cuts', 'equal_marks', 'places', 'pieces', 'most_used')}); sys.exit(0 if all(ok) else 1)
+def mock(out, n):
+    os.makedirs(out, exist_ok=True); b = V.Bank(); g = np.random.default_rng(5); n = int(n); X = np.stack([np.pad(V.hosts139(b, g, ''), ((0, 0), (64, 64), (64, 64)), 'symmetric') for _ in range(n)]); X = np.roll(X, 2, 1); Y = np.zeros((n, Q, Q), np.uint8); Y[:, :40, :90] = 255; X[::3, :, 200:, 180:] = 0; Y[::3, 200:, 180:] = 255; np.save(f'{out}/x.npy', X); np.save(f'{out}/y.npy', Y); np.save(f'{out}/src.npy', np.array([f'mock{i}' for i in range(n)])); json.dump(dict(name='MOCK', x_md5=md5(f'{out}/x.npy')), open(f'{out}/INFO.json', 'w'))
+if __name__ == '__main__': dict(make=make, check=check, mock=mock)[sys.argv[1]](*sys.argv[2:])

@@ -1,0 +1,9 @@
+""""""
+import sys; LP, N0 = sys.argv[1:3]; sys.argv = ['x', 'y', 'z']; import json, collections, numpy as np, lawfit2 as F; L = json.load(open(LP)); PK = 'DISK/prizes_renders/the painter lab/cgen51_pack'; W = json.load(open(f'{PK}/MANIFEST_V5.json'))['windows']; I = np.load(f'{PK}/ITEMS_V2.npz')['items']; B = ('faint', 'mid', 'strong'); rg = np.random.default_rng(3810)
+for (m, sc), (c, a) in F.DEP.items():
+    P, g, st = F.new0(N0) if (m, sc) == (0, 'PHerc0814') else F.rows(m, sc); S = F.table(P); b, fr = F.BAND[sc], F.FR[m]; lo = L['strength'][f'{m} {sc}']['lo']; n = {q: int((st == q).sum()) for q in B}; s0 = S[:, int(round(c)) + 9]; print(f'painter {m} {sc}: spent letters {n}, components with faint {len(set(g[st == "faint"]))} | median strength at base w by class:', {q: round(float(np.median(s0[st == q])), 2) for q in B if n[q]}); v2 = np.array([sum(r[0] == i and W[r[3]]['sample'] == sc for r in I) for i in range(3)], float)
+    for nm, mx in (('spent', np.array([n[q] for q in B], float)), ('A3', np.array([.45, .35, .20])), ('V2', v2)):
+        mx = mx * np.array([n[q] > 0 for q in B]); mx /= mx.sum(); O = []; R = []
+        for _ in range(400):
+            cl = rg.choice(3, 300, p=mx); i = np.array([rg.choice(np.flatnonzero((st == B[q]) & (g == rg.choice(np.unique(g[st == B[q]]))))) for q in cl]); ks, red = F.shifts(S[i], c, a, fr[1], b[1], rg, True); j = np.array([z for z, k in enumerate(ks) if k is not None]); s = S[i][j, np.array([ks[z] for z in j]) + 9]; t = np.exp(rg.uniform(np.log(lo), np.log(F.HI), len(s))); O.append(F.bars(np.clip(t / np.maximum(s, 1e-3), *fr) * s, b)); R.append((red / 300, 1 - len(j) / 300))
+        O = np.array(O, float).mean(0); R = np.mean(R, 0); print(f'   mix {nm:5s} {np.round(mx, 2)}: FLOOR {O[0]:.2f}, BOTTOM {O[1]:.2f}, MASS {O[2]:.2f} | P5 {O[3]:.2f} (>= {b[1]}), P10 {O[4]:.2f} (<= {b[0]}), P50 {O[5]:.2f}, P90 {O[6]:.2f} | redrawn {R[0]:.3f}, dropped {R[1]:.3f}')

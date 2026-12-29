@@ -1,0 +1,41 @@
+{
+ "scroll": "PHerc 0139",
+ "scan": "20250728140407, 9.362 um, 113 keV, 1.2 m",
+ "store": "PHerc0139/segments/<segment>-.../surface-volumes/9.362um-1.2m-113keV-volume-20250728140407-t2.zarr, level 0",
+ "licence": "CC BY-NC 4.0, Vesuvius Challenge",
+ "note": "bare = no ink there in the public ink map of the segment; that map was made by ink nets, so faint ink can't be ruled out",
+ "pieces": [
+  {
+   "file": "piece1.tif",
+   "segment": "20260302000000",
+   "y": 3685,
+   "x": 304,
+   "first_layer": 6,
+   "winding": 39
+  },
+  {
+   "file": "piece2.tif",
+   "segment": "20260203000000",
+   "y": 3748,
+   "x": 1646,
+   "first_layer": 6,
+   "winding": 32
+  },
+  {
+   "file": "piece3.tif",
+   "segment": "20250108000002",
+   "y": 5345,
+   "x": 752,
+   "first_layer": 6,
+   "winding": 27
+  },
+  {
+   "file": "piece4.tif",
+   "segment": "20260112000000",
+   "y": 1451,
+   "x": 1517,
+   "first_layer": 6,
+   "winding": 43
+  }
+ ]
+}

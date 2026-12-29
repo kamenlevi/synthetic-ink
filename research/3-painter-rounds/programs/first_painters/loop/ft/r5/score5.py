@@ -1,0 +1,9 @@
+"""loop/ft/r5/score5.py HALF START WEIGHTS_DIR F.npz GO: round 5's clear letters, one half and one start: lab redteam's two.py 670c620d `score` UNCHANGED (it runs clear3.score unchanged and adds its two prints' counts), with start 514 added to the pinned starting readers (mix-0b-b, bb50891c, made in one job with 513).
+Tags: START and every row of the round on that half, in the list's order; a row that isn't there stops it, except r5ink139 (runs only if time is left). GO: two.py's own lock (clear3's lines + the judge's TWO PRINTS line) + the judge's line 'ROUND 5 MAY BE SCORED' naming this file's md5 and (114) 3b23fa1a."""
+import sys, os; sys.path.insert(0, 'LABS/redteam/twoprints'); import two as W
+Q, ME = W.Q, os.path.abspath(__file__); Q.md5f(W.__file__) == '670c620df35cfb24d5087d96b70e2268' or Q.stop('two.py'); Q.PUB = {**Q.PUB, 514: ('mix-0b-b', 'bb50891c262543a7d1562a71f0362914')}; LIST = {'P4A': '6490eb75', 'P4B': 'd962f463'}; ROWS = ('parent', 'page', 'ink', 'blank', 'pagefew'); MAYBE = ('ink139',)
+def tags(half, s, wd): h = half[-1]; t = [f'r5{r}{h}_p{s}_b{s}' for r in ROWS + MAYBE if r in ROWS or os.path.exists(f'{wd}/r5{r}{h}_p{s}_b{s}.pt')]; miss = [x for x in t if not os.path.exists(f'{wd}/{x}.pt')]; miss and Q.stop(f'NOT SCORED, INCOMPLETE: {miss}'); return ['START'] + t
+def main(half, start, wd, f, go):
+    t = open(go).read() if os.path.exists(go) else ''; any('[the judge]' in l and 'ROUND 5 MAY BE SCORED' in l and Q.md5f(ME) in l and '3b23fa1a' in l for l in t.splitlines()) or Q.stop('no line of the judge names this file'); half in LIST and int(start) in (511, 512, 513, 514) or Q.stop('half or start')
+    lst = f'LABS/first_painters/loop/ft/clear/CLEAR2_{half}.json'; Q.md5f(lst).startswith(LIST[half]) or Q.stop('the letter list'); W.score(lst, start, wd, f, go, *tags(half, int(start), wd))
+if __name__ == '__main__': main(*sys.argv[1:])

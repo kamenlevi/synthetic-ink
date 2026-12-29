@@ -1,0 +1,8 @@
+"""lab ink0211 r0211e.py: r0211 VERSION 3 ON MOVED LABELS = r0211c.py (0211's grey levels) with r0211d.py's world (labels of 0139 and 0814 moved 9 px up and left before anything is built from them) and r0211d.py's way of making the batches ahead. Nothing new: both files are imported by md5, only their two changes are put together. A stream carries this file's md5 too, so version 2's batches are refused here and the other way round.
+r0211e.py build N OUT.npz | stream START K DIR HELPERS | same START N DIR | train START K DEV OUT (ARMS as in r0211b.py; STREAM=DIR). Report every result as 'trained with the grey levels of 109 windows of 0211, no px, no label' (the judge 04:58:52)."""
+import os, sys, hashlib; H = 'LABS/ink0211'; sys.path.insert(0, f'{H}/code'); import r0211d as D, r0211c as C
+MD = {'r0211d': '7f777337aba1a619e5e75cf80e922865', 'r0211c': 'c73fe2323e94f2833a4ff595b2ace635'}; md = lambda f: hashlib.md5(open(f, 'rb').read()).hexdigest(); assert md(C.__file__) == MD['r0211c'] and md(D.__file__) == MD['r0211d'], 'REFUSED: other files'; assert D.B is C.B and D.Z is C.Z
+C.Z.world = D.world; ME = os.path.abspath(__file__); P = C.patched(); C.patched = lambda: P; h0 = D.head; D.head = lambda seed: dict(h0(seed), version3=md(ME), grey=md(C.GF))
+def with_grey(f): return lambda *a: (setattr(D.B, 'Mix', P), f(*a))[1]          # version 3's batches: B.Mix with the grey step
+def train(*a): C.__file__ = ME; C.train(*a)          # the json then names THIS file's md5
+if __name__ == '__main__': {'build': C.build, 'stream': with_grey(D.stream), 'same': with_grey(D.same), 'train': train}[sys.argv[1]](*sys.argv[2:])

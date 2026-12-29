@@ -1,0 +1,8 @@
+""""""
+import sys, os, json, shutil, zipfile; import numpy as np; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import a3data as A
+K, IT = sys.argv[1:3]; S = A.S; assert not os.path.exists(K); os.makedirs(K); KM = {m: f'{S}/data/a3speed/kit_pall_m{m}' for m in (0, 1)}; assert {m: A.md5f(f'{KM[m]}/MANIFEST.json')[:8] for m in KM} == {0: 'b03cb16d', 1: '91d2b03d'}; assert A.md5f(f'{KM[0]}/code3.bin') == A.md5f(f'{KM[1]}/code3.bin')
+for m in KM: M = json.load(open(f'{KM[m]}/MANIFEST.json')); [shutil.copyfile(f'{KM[m]}/{n}', f'{K}/{n}') for n in (f'final_w_{m}.pt', f'VENUE_{m}.npz')]; assert all(A.md5f(f'{K}/{n}') == M[n] for n in (f'final_w_{m}.pt', f'VENUE_{m}.npz'))
+shutil.copyfile(f'{KM[0]}/FOLDS.json', f'{K}/FOLDS.json'); shutil.copyfile(IT, f'{K}/ITEMS_D.npz'); W = set(np.load(IT)['win'].tolist()); J = json.load(open(f'{KM[0]}/FETCH_V2.json')); J['windows'] = [w for w in J['windows'] if w['win'] in W]; assert len(J['windows']) == len(W) and {w['sample'] for w in J['windows']} <= {'PHerc0139', 'PHerc0814', 'PHerc0500P2'}; json.dump(J, open(f'{K}/FETCH_D.json', 'w'), indent=0)
+shutil.copyfile(f'{KM[0]}/code3.bin', f'{K}/code3.bin')
+with zipfile.ZipFile(f'{K}/code3.bin', 'a', zipfile.ZIP_DEFLATED) as z: z.writestr(zipfile.ZipInfo('code/proxy4/paintd.py', (2026, 12, 16, 0, 0, 0)), open(f'{H}/paintd.py', 'rb').read())
+C = json.load(open(f'{KM[0]}/CODE.json')); C['proxy4/paintd.py'] = A.md5f(f'{H}/paintd.py'); json.dump(C, open(f'{K}/CODE.json', 'w'), indent=1); json.dump({n: A.md5f(f'{K}/{n}') for n in sorted(os.listdir(K))}, open(f'{K}/MANIFEST.json', 'w'), indent=1); print('windows to fetch', len(W), '| MB', round(sum(os.path.getsize(f'{K}/{n}') for n in os.listdir(K)) / 1e6), '| MANIFEST', A.md5f(f'{K}/MANIFEST.json'))

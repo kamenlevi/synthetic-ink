@@ -1,0 +1,5 @@
+""""""
+import sys; S = 'LABS/first_painters/'; sys.path[:0] = [f'{S}/code/proxy4', f'{S}/code/cgen4']; import numpy as np, json, re, types, items3, hashlib; cg5 = items3.cg5
+PK = 'DISK/prizes_renders/the painter lab/cgen51_pack'; W = json.load(open(f'{PK}/MANIFEST_V5.json'))['windows']; I = np.load(f'{PK}/ITEMS_V2.npz')['items']; P = cg5.Pack(PK, 0, 'train'); P.sv = None; R = int(re.search(r'^.*\bR_RING\s*=\s*(\d+)', open(f'{S}/code/cgen4/delta5.py').read(), re.M)[1]); o = []
+for i, r in enumerate(I): K, M, T = items3.outline(P, r); a = M & ~cg5.dil(K, R); b = M & ~cg5.dil((T > 0) | K, R); o.append((i, int(r[0]), W[r[3]]['sample'], int(a.sum()), int(b.sum())))
+a, b = np.array([x[3] for x in o]), np.array([x[4] for x in o]); print('ringcount.py', hashlib.md5(open(__file__, 'rb').read()).hexdigest(), '| R_RING', R, '|', len(o), 'letters'); print('Rg empty:', int((a == 0).sum()), '| Rg smallest', int(a.min()), '| R2 empty:', int((b == 0).sum()), '| R2 under 40 px:', int((b < 40).sum())); [print('  letter', *x) for x in o if x[3] == 0 or x[4] == 0]

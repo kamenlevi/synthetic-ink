@@ -1,0 +1,10 @@
+"""mark_add.py: THE NOUGHT 'SEAM' for the winner's reading list (lab mark's stored cuts, read only; PHerc 0139): seam = bare papyrus whose columns are slid by ANOTHER bare piece's height (no ink anywhere), its twin the untouched bare papyrus; inkcol = real ink's whole columns laid on bare papyrus, its twin barecol = a bare piece's whole columns laid the same way. -> joined to big/CARD/IN.npz as kind 'mark'"""
+import json,os,numpy as np; H='LABS/'; K=f'{H}/inkphysics/big/CARD/IN.npz'; a=np.load(f'{H}/mark/CUT_look.npz'); b=np.load(f'{H}/mark/CUT_relief_look.npz'); pl=json.load(open(f'{H}/mark/PLACES.json'))['look']; ex=json.load(open(f'{H}/mark/EXCLUDE.json')); A=[str(x) for x in a['arms']] if 'arms' in a.files else None; B=[str(x) for x in b['arms']]; print('first cut',{k:a[k].shape for k in a.files},A); assert len(pl)==len(b['X']); assert 'PHerc 0139' in str(b['scroll'])
+ia,ib=[A.index('bare')],[B.index(k) for k in ('RB','ALW','ABW')]; XA=a['X'][:,ia].copy(); XB=b['X'][:,ib].copy(); MK=b['M'][:,0].copy(); v=[];c=[];g=[];n=[]          # each big array read ONCE
+for i,p in enumerate(pl):
+    if p['name'] in ex: continue
+    m=MK[i,16:112,16:112].reshape(6,16,6,16).mean((1,3)); e=np.where(m>.9,1,np.where(m==0,2,0)).ravel()
+    if (e==1).sum()<3: continue
+    for nm,x in (('mbare',XA[i,0]),('seam',XB[i,0]),('inkcol',XB[i,1]),('barecol',XB[i,2])): v.append(x); c.append(e); g.append(i); n.append(nm)
+v=np.array(v,np.uint8); I=np.load(K); I={q:I[q] for q in I.files}; k=I['kind']!='mark'; assert v.shape[1:]==I['v'].shape[1:],(v.shape,I['v'].shape); print('grey, layer means: theirs (bare)',v[0::4].mean((0,2,3)).round(0).tolist(),'mine (twin)',I['v'][k][I['name'][k]=='twin'].mean((0,2,3)).round(0).tolist())
+np.savez(K+'.tmp.npz',v=np.concatenate([I['v'][k],v]),cells=np.concatenate([I['cells'][k],np.array(c,np.uint8)]),kind=np.concatenate([I['kind'][k].astype('<U5'),np.array(['mark']*len(v))]),grp=np.concatenate([I['grp'][k],g]),name=np.concatenate([I['name'][k].astype('<U12'),n])); os.replace(K+'.tmp.npz',K); print('JOINED',int(k.sum()),'+',len(v),'windows')

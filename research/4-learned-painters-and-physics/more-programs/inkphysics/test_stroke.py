@@ -1,0 +1,3 @@
+import sys,json,os,time; sys.path.insert(0,'code'); import numpy as np,fineink as FI,mach as M
+L=json.load(open('out/BARE92.json')); l=L[0]; d=np.load(M.pf(l)); F=d['F2'][:,:688,:688]; z=np.load('big/HOST/0.npz'); 
+import surf as SF; V=SF.binned(F.astype(np.float32)); sh=z['sh'][:3]; top,bot=SF.faces(V,68.,54.-sh[0]*9.362/2.399); face=np.kron(bot,np.ones((2,2))); RHO=FI.matter2(F)[0]; m=np.zeros(F.shape[1:],bool); m[250:420,200:330]=1; t=time.time(); D,_=FI.change(F,face,m,dict(tex=0.),1,RHO); a=FI.to_coarse(D,d['at'],d['F2at'],sh); t1=time.time(); b=FI.stroke(F,face,RHO,m,d['at'],d['F2at'],sh,dict(tex=0.),1); print('whole %.0f s, box %.0f s, largest gap %.3f grey, largest change %.1f'%(t1-t,time.time()-t1,np.abs(a-b).max(),np.abs(a).max()))

@@ -1,0 +1,14 @@
+"""A real hold-out for the dial's shape screen. WHY: dial.py's 'cross-fitted halves' sets each half's centre from the other half and then reads BOTH halves pooled; the two centring errors are opposite and cancel in the pooled mean, so that row is nearly the same as the flattering one. Found after model 0's screen had printed its rows, before any number of this file.
+Here the centre and width come from set A, the law is applied to set B, and B ALONE is read. Two splits: (1) by ground: training -> unseen and unseen -> training (the first is what A3 asks for); (2) 200 random halves. Same reference, bars and bootstrap as dial.py; T = the model's 22-component dial T (a set with fewer components has a wider CI, so this is strict). 50 law draws per direction for (1). What no split can test: the reference's own depth error, shared by A and B.
+"""
+import sys; import numpy as np; sys.path.insert(0, 'LABS/first_painters/code/cgen4'); import dial as d
+f, PR, T, SET = int(sys.argv[1]), sys.argv[2], float(sys.argv[3]), sys.argv[4]; print('dialhold.py', d.m5(__file__), '| PROFILES', d.m5(PR), '| model', f, 'T', T, SET); Z = np.load(PR); sp = d.ref(); D = sp.D; rg = np.random.default_rng(3207); ms = (Z['setting'] == SET) & (Z['fold'] == f) & (Z['scroll'] == 'PHerc0139') & (Z['st'] != 'faint')
+def get(parts): k = ms & np.isin(Z['part'], parts); return np.array([Z['prof'][k & (Z['comp'] == c)].mean(0) for c in np.unique(Z['comp'][k])])
+tr, un = get(['train'] if f == 0 else ['train', 'inner']), get(['inner'] if f == 0 else ['unseen'])
+def read(B, c, a): P = np.array([d.mv(x, k) for x, k in zip(B, d.law(c, a, rg, len(B)))]); p, q, o = d.bs(sp, P, D, 1000, rg); lo, hi = np.percentile(o[1:], [2.5, 97.5]); return np.percentile(sp.cc(p[1:], q[1:]), 2.5), float(sp.dist(p[0], sp.REF)), lo, hi, o[0]
+def show(nm, O): O = np.array(O); k = np.c_[O[:, 0] > 0, O[:, 1] <= sp.LIM, np.abs(O[:, 2:4]).max(1) <= T]; print(f'{nm}: corr CI low {np.median(O[:, 0]):+.2f}, distance {np.median(O[:, 1]):.2f} (limit {sp.LIM:.2f}), offset {np.median(O[:, 4]):+.2f} [{np.median(O[:, 2]):+.2f}, {np.median(O[:, 3]):+.2f}] | draws meeting corr {k[:, 0].mean():.2f}, distance {k[:, 1].mean():.2f}, DEPTH {k[:, 2].mean():.2f}, all three {k.all(1).mean():.2f}', flush=True)
+for nm, A, B in (('set on training, read on UNSEEN', tr, un), ('set on unseen, read on training', un, tr)):
+    c, a, lo, hi = d.centre(d.bs(sp, A, D, 10000, rg)[2]); print(f'{nm}: {len(A)} -> {len(B)} components, c {c:+.2f}, a {a:.2f}'); show('   ', [read(B, c, a) for _ in range(50)])
+al = np.concatenate([tr, un]); O = []
+for _ in range(200): z = rg.permutation(len(al)); h = len(al) // 2; c, a, _, _ = d.centre(d.bs(sp, al[z[:h]], D, 300, rg)[2]); O.append(read(al[z[h:]], c, a))
+show(f'random halves, {len(al) // 2} -> {len(al) - len(al) // 2} components', O)

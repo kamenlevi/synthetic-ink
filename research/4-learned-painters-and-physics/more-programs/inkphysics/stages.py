@@ -1,0 +1,7 @@
+"""stages.py PART: DEVELOPMENT on the OLD net's stored answers (0139, labels opened before): in which of the net's five inner stages does calculated ink look like real ink? Stages: bottleneck 640, then 384, 192, 96, 48 (coarse to fine). For each stage alone: how well a rule taught by real ink, by the net's own loudest tenth, by calculated ink (str+mr7+mr8+nf) and by slides (US) reads real ink; and how alike the marks are to real ink's (cosine in noise units, corrected for nothing). Floor 30 x share of the numbers used."""
+import sys; sys.path.insert(0,'LABS/inkphysics/code'); import numpy as np,judge5 as J,time
+ed=np.cumsum([0,640,384,192,96,48]); ST={'640':(0,),'384':(1,),'192':(2,),'96':(3,),'48':(4,),'96+48':(3,4),'384+192':(1,2),'all':(0,1,2,3,4)}; P={'a':('48','96','192','96+48'),'b':('384','384+192','640')}[sys.argv[1]]; D=J.load('0139',''); R=D['R']; t=time.time(); J.PR=(); keep=np.isin(D['name'],('twin','mbare','str','mr7','mr8','nf','US'))|(D['kind']=='real')
+for k in ('kind','grp','name','cel','wind','G'): D[k]=D[k][keep]
+R=R[keep]
+for p in P:
+    c=np.concatenate([np.arange(ed[i],ed[i+1]) for i in ST[p]]); D['R']=R[:,:,c]; J.L=30.*len(c)/1360; o=[]; W=J.count(D,o.append,lots=1); g=lambda n:next((l.split('|')[1].strip()+' beside '+l.split('|')[2].split('[')[0].strip() for l in o[0:1]+o if l.startswith(n+' ')),'-'); print(f'stage {p:8s} real {g("REAL INK")} | loudest {g("LOUDEST TENTH")} | calculated {g("old mixture str+mr7+mr8+nf")} | film {g("str")} | smooth {g("nf")} | slides {g("US")}  ({time.time()-t:.0f}s)',flush=True)

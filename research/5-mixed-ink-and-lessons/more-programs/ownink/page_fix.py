@@ -1,0 +1,15 @@
+s=open('page.py').read()
+def r(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a); s=s.replace(a,b)
+r("23 Dec 17:33, nobody has checked them","23 Dec 18:30; SEEN, TWIN and version 0 recounted by the checker 18:20 and 18:25")
+r("and a small net learns from each.","and a plain linear rule learns from each.")
+r("source='ownink/teach.py, not run yet'","source='ownink/teach.py, lin.py; a small net learned next to nothing from 38 strokes (.55 in place, .54 made; .50 = guessing), so a linear rule asks instead'")
+r("sure='GUESS', check='Table due Thu 24 Dec 10:00'","sure='GUESS', check='First answer goes against us: 38 strokes, taught in place .56 [.54, .59], the same strokes moved .49 [.46, .52], one draw of strokes. Table due Thu 24 Dec 10:00'")
+r("check='FOUND OUT of band, free and quilt, open, due 18:45'","check='Band against untouched papyrus: .59 [.54, .63] by our detector, .69 [.65, .72] by the checker\\'s: the join is still found, our own aim of .55 is missed. A plain hard cut is found at 1.00'")
+r("if none is under .60, only whole moved strokes teach.","if no quilt passes door 2, only whole moved strokes teach.")
+r("sure='GUESS', check='Made against moved real strokes by the detector and by the net\\'s answer, due 18:45'","sure='GUESS', check='First quilt FAILS door 2: told from moved real strokes at .63 [.58, .68], bar .60; the net sees it at .95 [.88, 1.01] of real strokes. Second try, all patches of a stroke from one sheet, due 19:30; the checker runs the door with both detectors'")
+r("check='Version 0: net\\'s answer on twins -.002 [-.029, +.026] over the ground, so under .02 is likely and not shown'","check='Net\\'s answer on twins over the ground: version 0 -.002 [-.031, +.032], band +.007 [-.013, +.031], quilt -.006 [-.020, +.009]. Under .02 is shown for the quilt alone'")
+r("FOUND OUT under .60, upper end under .68 (the test rules","FOUND OUT under .60, upper end under .68, asked of quilted against moved real strokes (the test rules, the judge 18:24); moved whole strokes may teach without it (the test rules")
+r(".1 core s a moved pair, quilted not timed yet",".4 core s a moved pair, 1.5 a quilted one: 1,750 pairs take 12 or 45 minutes of one core")
+open('page.py','w').write(s)

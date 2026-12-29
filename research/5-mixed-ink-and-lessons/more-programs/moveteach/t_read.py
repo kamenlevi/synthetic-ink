@@ -1,0 +1,5 @@
+"""t_read.py: is the 'label map was made here' mask laid on the right windows? The raw public map must be almost silent outside it and alive inside; and against the masks of the other windows in turn (wrong rows) that must not hold"""
+import sys; sys.argv = ['x', 'none']; sys.path.insert(0, 'LABS/moveteach/code'); import food_0139 as G, numpy as np; src = {w: q for w, sc, m, q in G.S9.windows() if w in G.F.WIN}; T = {w: G.S9.tp(src[w])[0] > 0 for w in G.F.WIN}; W = G.F.WIN
+f = lambda a, b: (float(T[a][~G.READ[b]].mean()) if (~G.READ[b]).any() else np.nan, float(T[a][G.READ[b]].mean()) if G.READ[b].any() else np.nan); part = [w for w in W if .02 < G.READ[w].mean() < .98]
+for w in W: print(w, 'read', round(float(G.READ[w].mean()), 2), 'map alive outside / inside', np.round(f(w, w), 3))
+print(len(part), 'windows partly read: alive outside, middle', np.nanmedian([f(w, w)[0] for w in part]).round(4), '| with wrong windows\' masks', np.nanmedian([f(a, b)[0] for a in part for b in part if a != b]).round(4))

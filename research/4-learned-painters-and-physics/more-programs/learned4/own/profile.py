@@ -1,0 +1,7 @@
+"""lab learned4 own/profile.py FOLDER: what tells the ink px of 0211's own letters from bare papyrus, layer by layer? (a) against the bare partner, (b) against bare px of the SAME cut, (c) those within 60 px of the ink. One number a letter (mean over its cuts), interval by drawing letters. A description, no reader."""
+import sys, numpy as np; from scipy import ndimage as ndi; D = sys.argv[1]; X, Y, L = np.load(D + '/x.npy', mmap_mode='r'), np.load(D + '/y.npy', mmap_mode='r'), np.load(D + '/letters.npy'); R = []
+for i in range(0, len(X), 2):
+    x, y, x1, y1 = np.asarray(X[i]).astype(np.float32), np.asarray(Y[i]), np.asarray(X[i + 1]).astype(np.float32), np.asarray(Y[i + 1]); k = x[:, y == 1].mean(1); near = (y == 0) & (ndi.distance_transform_edt(y != 1) <= 60); R.append((k - x1[:, y1 == 0].mean(1), k - x[:, y == 0].mean(1), k - x[:, near].mean(1) if near.sum() >= 200 else np.full(17, np.nan)))
+R = np.array(R); u = np.unique(L[:, 0]); M = np.array([np.nanmean(R[L[:, 0] == i], 0) for i in u]); r = np.random.default_rng(1)
+for j, n in enumerate(('against the bare partner', 'against bare px of the same cut', 'against bare px within 60 px')):
+    m = M[:, j]; m = m[np.isfinite(m).all(1)]; b = np.array([m[r.integers(len(m), size=len(m))].mean(0) for _ in range(2000)]); lo, hi = np.percentile(b, [2.5, 97.5], 0); print(f'{n}, {len(m)} letters:', ' '.join(f'{a:+.0f}[{c:+.0f},{d:+.0f}]' for a, c, d in zip(m.mean(0), lo, hi)))

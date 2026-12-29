@@ -1,0 +1,20 @@
+"""doors.py (lab dress): the test rules's doors 1 and 2 for DRESSED against OWNINK's MOVED real strokes of the host (v0_38_1), both on the same kind of ground.
+  doors.py two KIND WAY SEED     KIND ink | twin: OWNINK's tracer.py (measured features, linear rule), learned on side 'learn', judged on 'judge'. CONTROL 'v0': two halves of the moved real strokes against each other (must give .50)
+  doors.py windows WAY SEED N    judge side, made / twin / ground, for lab ane's guest.py
+  doors.py one WAY SEED          the answers -> SEEN (made over moved real), quarter points, TWIN"""
+import sys, json, time; sys.path.insert(0, '.'); import dress, own as O, numpy as np, tracer as R; from found import auc
+A, B = 'DISK/Prizes/DRESS', 'DISK/Prizes/OWNINK'
+def two(kind, way, seed):
+    t = time.time(); T = {}
+    for s in ('learn', 'judge'):
+        b = np.load(f'{B}/crops/{s}_{kind}_v0_38_1.npy', mmap_mode='r'); b = np.array(b[:200]); a = b[::2] if way == 'v0' else np.load(f'{A}/crops/{s}_{kind}_{way}_{seed}.npy'); b = b[1::2] if way == 'v0' else b; T[s] = R.table(a), R.table(b)
+    (Xa, fam, nm), (Xb, *_) = T['learn']; (Ya, *_), (Yb, *_) = T['judge']; p, q = R.rule(Xa, Xb, Ya, Yb); r = np.random.default_rng(1); k = [auc(p[r.integers(0, len(p), len(p))], q[r.integers(0, len(q), len(q))]) for _ in range(500)]; F = {f: round(auc(*R.rule(Xa[:, fam == f], Xb[:, fam == f], Ya[:, fam == f], Yb[:, fam == f])), 3) for f in dict.fromkeys(fam)}; S = sorted(((abs(auc(Ya[:, j], Yb[:, j]) - .5), f'{nm[j]} {auc(Ya[:, j], Yb[:, j]):.2f}') for j in range(len(nm)) if (auc(Xa[:, j], Xb[:, j]) - .5) * (auc(Ya[:, j], Yb[:, j]) - .5) > 0), reverse=True)[:6]
+    o = dict(kind=kind, way=way, seed=seed, found=round(auc(p, q), 3), lo=round(float(np.percentile(k, 2.5)), 3), hi=round(float(np.percentile(k, 97.5)), 3), families=F, strongest=[v for _, v in S], crops=[len(Xa), len(Xb), len(Ya), len(Yb)], seconds=round(time.time() - t)); json.dump(o, open(f'out/two_{kind}_{way}_{seed}.json', 'w')); print('DOOR 2', o, flush=True)
+def windows(way, seed, n): X = np.stack([np.load(f'{A}/crops/judge_{k}_{way}_{seed}.npy', mmap_mode='r')[:n, :16] for k in ('ink', 'twin', 'ground')], 1).reshape(-1, 16, 128, 128); f = f'{A}/look_{way}_{seed}.npz'; np.savez(f, v=X, scroll='PHerc 0139'); print(f, X.shape)
+def one(way, seed):
+    def rd(P, m, n): P = P[:3 * n].reshape(n, 3, 96, 96); K = O.inner(m['K'][:n] if 'K' in m else m['K']); return P, K
+    P = np.load(f'{A}/look_{way}_{seed}_a.npz')['p']; n = len(P) // 3; m = np.load(f'{A}/crops/judge_m_{way}_{seed}.npz'); P = P.reshape(n, 3, 96, 96); K = O.inner(m['K'][:n]); C = O.inner(m['e'][:n]) == 2
+    Q = np.load(f'{B}/look/judge_v0_38_1_a.npz')['p']; z = np.load(f'{B}/look/judge_v0_38_1_m.npz'); L, D = z['K'], z['C']; k = len(L); Q = Q[:3 * k].reshape(k, 3, 96, 96)
+    per = lambda P, K: np.array([a[0][c].mean() for a, c in zip(P, K) if c.sum() > 150]); a, b = per(P, K), per(Q, L); u, v = (P[:, 1] * C).sum((1, 2)), (P[:, 2] * C).sum((1, 2)); w = C.sum((1, 2)); r = np.random.default_rng(0); rat = [a[r.integers(0, len(a), len(a))].mean() / b[r.integers(0, len(b), len(b))].mean() for _ in range(2000)]; tw = [(u - v)[i].sum() / w[i].sum() for i in (r.integers(0, n, n) for _ in range(2000))]; qp = lambda x: [round(float(y), 3) for y in np.percentile(x, (25, 50, 75))]; pc = lambda x: [round(float(y), 3) for y in np.percentile(x, (2.5, 97.5))]
+    o = dict(way=way, seed=seed, pairs=n, made=round(float(a.mean()), 3), moved_real=round(float(b.mean()), 3), seen=round(float(a.mean() / b.mean()), 3), seen_95=pc(rat), quarters_made=qp(a), quarters_moved_real=qp(b), twin=round(float((u - v).sum() / w.sum()), 4), twin_95=pc(tw), ground=round(float(v.sum() / w.sum()), 3), note='the net has learned both rolls'); json.dump(o, open(f'out/one_{way}_{seed}.json', 'w')); print('DOOR 1', o)
+if __name__ == '__main__': a = sys.argv; dict(two=lambda: two(a[2], a[3], int(a[4])), windows=lambda: windows(a[2], int(a[3]), int(a[4])), one=lambda: one(a[2], int(a[3])))[a[1]]()

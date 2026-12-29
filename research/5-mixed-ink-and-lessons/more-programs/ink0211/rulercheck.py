@@ -1,0 +1,3 @@
+"""lab ink0211 rulercheck.py OUT.npz: LOOK139_S_v2 painted on 0139's near bare spots, for lab fine's ruler.py. The table was set on these same letters, so this checks the painting, not the look itself."""
+import sys; sys.path.insert(0, 'LABS/ink0211/code'); import numpy as np, swap as S; S.MD['S'] = '879cb08efdfb05ea949c898c3139757b'
+B = 'LABS/fine/big'; M = np.load(f'{B}/FM_clearS.npz'); A = np.load(f'{B}/F_clearS.npy', mmap_mode='r'); J = np.flatnonzero(M['scroll'].astype(str) == 'PHerc0139'); np.savez(sys.argv[1], idx=J, X=np.stack([S.paint(M['sd'][i] <= 0, np.array(A[i, 1]), 940000 + int(i), 'S') for i in J])); print(len(J), 'painted')

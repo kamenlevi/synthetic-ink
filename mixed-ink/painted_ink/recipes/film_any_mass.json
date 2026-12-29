@@ -1,0 +1,22 @@
+{
+ "about": "The same film, but every stroke draws its own mass, for a scroll whose ink nobody has weighed. The recipe of the teaching tests on PHerc 0009B and 0841.",
+ "settings": {
+  "mass": 10.0,
+  "depth": -1.0,
+  "soak": 0.3,
+  "vary": 0.5,
+  "grain": 4.0,
+  "cover": 0.25,
+  "ownb": [
+   1.25,
+   1.25,
+   1.4,
+   1.3
+  ],
+  "bind": 0.1,
+  "massrange": [
+   5,
+   100
+  ]
+ }
+}

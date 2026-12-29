@@ -1,0 +1,6 @@
+"""judge3.py TAG_C1B TAG_C2A : the number that is told (the checker, 16:35:51): simple programs LEARN on PLACE_A (real and made) and are COUNTED on PLACE_B. Beside it: the same programs asked to tell real PLACE_A from real PLACE_B."""
+import sys,glob; sys.path[:0]=["LABS/sameink/ink211"]; import tell3 as T,numpy as np; B='DISK/Prizes/SAMEINK/B211/'; F={}
+for t in sys.argv[1:3]:
+    Z=[np.load(f) for f in sorted(glob.glob(f'{B}{t}_[0-9].npz'))]; F[t]={k:np.array([T.feats(z[k][j],z['mask0' if k=='real' else 'mask'][j]) for z in Z for j in range(len(z['mask']))]) for k in ('real','ours')}; F[t]['g']=np.concatenate([z['piece'] for z in Z]); print(t,len(F[t]['g']),'strokes',len(set(F[t]['g'])),'pieces; inside this place',T.judges(F[t]['ours'],F[t]['real'],F[t]['g'],F[t]['g']))
+a,b=(F[t] for t in sys.argv[1:3]); X=np.concatenate([a['ours'],a['real']]); y=np.r_[np.ones(len(a['ours'])),np.zeros(len(a['real']))]; V=np.concatenate([b['ours'],b['real']]); w=np.r_[np.ones(len(b['ours'])),np.zeros(len(b['real']))]; md=np.median(a['real'],0); X,V=np.c_[X,np.abs(X-md)],np.c_[V,np.abs(V-md)]
+print('learned on the first, counted on the second:',{n:round(float(T.auc(w,f(X,y,V))),2) for n,f in (('straight',T.ridge),('forest',T.forest),('near',T.near))},'| real of the one against real of the other',T.judges(a['real'],b['real'],a['g'],b['g']))

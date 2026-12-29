@@ -1,0 +1,5 @@
+""""""
+import sys, json; w = sys.argv[1]; R = 'LABS/first_painters/data/night/rehearsal2'; O = f'{R}/fix_{w}'; sys.argv = ['x', 'rows', O]; import os; os.makedirs(O, exist_ok=True); import importlib, numpy as np; G = importlib.import_module(dict(OLD='gate_v2', NEW='gate_v2r')[w]); L = json.load(open('LABS/first_painters/data/night/LAWS_V2d.json')); J = json.load(open(f'{R}/INPUTS.json')); E = G.load(); P, I = G.pack(E, J); u = G.quant(L, 0, [P.w[i]['sample'] for i in I[:, 3]]); get = G.v2letters(E, I, P, 0, J['painter']['0']['dir']); print(w, G.m5(G.__file__), flush=True)
+for a in (0, 2048):
+    try: o, X = G.rows(E, get, a, a + 128, 0, L, u); np.savez(f'{O}/r{a}.npz', **{f'{i}_{k}': v for i, q in enumerate(o) for k, v in q.items()}, **{f'x_{k}': v for k, v in X.items()}); print(a, 'finished, gating rings finite:', all(bool(np.isfinite(q['rg']).all()) for q in o), '| all gating detector rows finite:', all(bool(np.isfinite(q['sc']).all()) for q in o), flush=True)
+    except Exception as e: print(a, 'stopped:', type(e).__name__, flush=True)

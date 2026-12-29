@@ -1,0 +1,6 @@
+"""testlook.py : the counting parts of look12.py on made-up numbers: no painted stroke, no stranger, no map"""
+import sys; sys.argv=['look12.py']; sys.path.insert(0,'LABS/painter11'); import look12 as L,numpy as np; g=np.random.default_rng(1); U=[23,24,34,38,47,49,51,53]; w=np.repeat(U,20); lift=lambda:np.repeat(g.normal(size=(8,46))*.4,20,0); ok=[]
+R=g.normal(size=(160,46))+lift(); same=g.normal(size=(160,46))+lift(); p,c=L.reach(same,w,R,w); ok.append(('twins of real strokes reach the ceiling',.85<p/c<1.15,round(p/c,2))); p,c=L.reach(same*.3,w,R,w); ok.append(('strokes much alike do not',p/c<.6,round(p/c,2))); p,c=L.reach(same+3,w,R,w); ok.append(('strokes somewhere else do not',p/c<.3,round(p/c,2)))
+X=g.integers(60,140,(16,128,128)).astype(np.uint8); m=np.zeros((128,128),bool); m[40:80,40:80]=True; Y=X.copy(); Y[4:9][:,m]+=20; v=L.numbers(Y,L.ink_(m),L.far_(m)); ok.append(('a stroke 20 greys darker in layers 4 to 8 is measured so',abs(v[4:9]-20).max()<2 and abs(v[:3]).max()<2,np.round(v[2:11],1).tolist()))
+a=np.zeros((160,160),bool); a[30:90,20:80]=True; c=L.corner(a); ok.append(('share of ink in a patch, by its corner px',c[30,20]>.999 and c[0,0]<.6 and abs(c[30,60]-20/48)<.02,(round(float(c[30,20]),2),round(float(c[30,60]),2))))
+[print('PASS' if q else 'FAIL',t,z) for t,q,z in ok]

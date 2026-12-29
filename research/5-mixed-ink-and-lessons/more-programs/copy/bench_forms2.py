@@ -1,0 +1,12 @@
+"""bench_forms2.py [small] (lab copy): seconds a teaching pass with copyw_v5's own net and its fast pull: windows of 128, 192 and 256 px, norms over the window or by fixed numbers, all layers or without the first two stages. Made-up weights and crops"""
+import os, sys, time, gc; os.environ.setdefault('OMP_NUM_THREADS', '1'); sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import torch, copyw_v5 as M
+SM = 'small' in sys.argv; DEV = 'cpu' if SM else 'mps'; DT = torch.bfloat16 if SM else torch.float16; C = dict(w=(8, 8, 16, 16, 24), n=(1,) * 5, d=(1,) * 4) if SM else M.FULL; T0 = time.time(); say = lambda *a: print(f'{time.time() - T0:6.1f} s', *a, flush=True); sync = lambda: torch.mps.synchronize() if DEV == 'mps' else None
+S = M.made(5, C); K = M.kernels(S, DT, DEV); fix = (1., {k[:-7]: (torch.zeros(32 if v.numel() % 32 == 0 else __import__('math').gcd(32, v.numel()), device=DEV), torch.ones(32 if v.numel() % 32 == 0 else __import__('math').gcd(32, v.numel()), device=DEV)) for k, v in S.items() if v.dim() == 1 and k.endswith('.weight')}); del S; gc.collect()
+def go(norm, pull, P, front):
+    M.PULL[0] = pull; B = {128: 4, 192: 2, 256: 1}[P]; P = P // (4 if SM else 1); R = 8 if SM else 16; off = tuple(f'{q}.{i}.' for i in range(front) for q in ('enc', 'down')) + (('stem',) if front else ()); [v.requires_grad_(not (off and k.startswith(off))) for k, v in K.items()]; x = torch.rand(B, 16, P, P, device=DEV, dtype=DT); y = (torch.rand(B, P - 2 * R, P - 2 * R, device=DEV) < .2).to(torch.uint8); w = torch.ones(y.shape, device=DEV); t = []
+    for _ in range(4):
+        sync(); a = time.perf_counter(); (M.loss(M.net(x, K, C, fix if norm == 'fixed' else None)[:, R:-R, R:-R], y, w) * 1024).backward(); sync(); t.append(time.perf_counter() - a)
+        for v in K.values(): v.grad = None
+    f = B * (P - 2 * R) ** 2 / 96 ** 2; mem = torch.mps.driver_allocated_memory() / 2 ** 30 if DEV == 'mps' else 0; DEV == 'mps' and torch.mps.empty_cache(); say(f'{norm:5s} {pull:4s} {P:3d} px x {B}, front {front} still: best {min(t):.2f}, middle {sorted(t)[2]:.2f} s a pass, {f / min(t):.2f} fields of 96 px a second, {mem:.1f} GB held')
+for q in (('crop', 'own', 128, 0), ('crop', 'fast', 128, 0), ('fixed', 'fast', 128, 0), ('crop', 'fast', 256, 0), ('fixed', 'fast', 256, 0), ('fixed', 'fast', 192, 0), ('fixed', 'fast', 256, 2), ('crop', 'fast', 256, 2), ('crop', 'fast', 128, 0)): go(*q)
+say('BENCH DONE')

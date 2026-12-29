@@ -1,0 +1,75 @@
+"""pair23.py cut | word | test : IS MY CALCULATED INK AS LOUD AS REAL INK'S OWN SKIN ON THE SAME BARE PAPYRUS? (the test page; PHerc 0139, open windows.) Places, outlines, hosts, and the crops of the untouched hosts, of real ink's whole skin (arms 22, 23) and of a strange bare skin (28, 29) come from skin22.py's pack; new here: the ink frozen for the test page, its twins with no matter added and torn out, laid on the same hosts inside the same outlines.
+cut   -> big/PAIR23_PACK.npz, big/PAIR23_AT.npz, out/PAIR23_marks.json (the seven marks of real ink's skin and of mine on the same hosts, no net); first, for every stroke, how much of its outline lies on ink (the lead: under .90 nothing is handed in); two control crops of skin22's pack stand in it (arm 20)
+onink  the same print alone, for the test page's packs
+word  -> out/PAIR23_WORD.json"""
+import sys,os,json,time,hashlib; mode=sys.argv[1] if len(sys.argv)>1 else 'test'; sys.path.insert(0,'LABS/inkphysics/code'); import numpy as np,forms10 as X,form3 as F,form4 as A,choose10 as C0,sheet21 as Q,skin22 as S; from scipy import ndimage as ndi
+H=F.H; say=F.say; I=C0.I; KEYS=Q.KEYS; NEW={60:'MY CALCULATED INK',62:'the same plates, no matter added',64:'the same plates torn out'}; OLD={22:"real ink's whole skin",28:'a strange bare skin'}
+closed=lambda f:os.path.exists(f'{H}/{f}') and sys.exit(f'{f} stands already')
+def donors(log='skin22_cut.log'):
+    """place -> its two hosts (A, B), as skin22.py cut took them; places left out are skipped"""
+    import re; O={}; last=None
+    for t in open(f'{H}/logs/{log}'):
+        q=re.match(r'place (\d+):.*strange skins from (\[.*?\])',t)
+        if q: last=int(q.group(1)); O[last]=[int(a) for a,_ in eval(q.group(2),{'__builtins__':{}})]
+        elif 'left out' in t: O.pop(last,None)
+    return O
+def whole(h,crop): Y=h.C.copy(); Y[I]=crop; return Y          # a pack crop put back into its host's stack, for the marks (they are measured on the inner 96 px)
+def onink():
+    """for every stroke of skin22's pack: is the untouched crop the window's own picture at the place where the label is read, byte by byte, and how much of the outline lies on ink there?"""
+    import patch as P; z=np.load(f'{H}/big/SKIN22_AT.npz'); k0,Ms=z['k'],z['m']; v0=np.load(f'{H}/big/SKIN22_PACK.npz')['v']; L=S.places(); O={}
+    for x in np.flatnonzero(k0[:,1]==0):
+        n,i=int(k0[x,0]),int(k0[x,2]); l=L[i]; w=S.W22[l[5],int(l[6])]; y,c=int(l[1])+int(l[3])-int(w[3]),int(l[2])+int(l[4])-int(w[4]); W=np.load(f'{P.A}/y139{l[5]}/v.npy',mmap_mode='r')[int(l[6])][:16,y:y+128,c:c+128]; lab=np.asarray(P.label(l[5],l[6]))[y:y+128,c:c+128]; m=Ms[n][16:144,16:144]; same=np.array_equal(W,v0[x]); O[i]=(bool(same),float((lab[m]==1).mean()),int(m.sum()),float((lab==1).mean())); say(f'stroke {i} winding {F.WD[l[0]]} window {l[5]}_{l[6]}: crop = the window\'s picture there: {same}; of its outline {O[i][1]:.3f} on ink ({O[i][2]} px); ink on {O[i][3]:.2f} of the crop')
+    good=all(q[0] and q[1]>=.90 for q in O.values()); say(f'OUTLINES ON INK: {len(O)} strokes, least {min(q[1] for q in O.values()):.3f}: '+('may be handed in' if good else 'NOT TO BE HANDED IN')); return good
+def cut():
+    for f in ('out/PAIR23_WORD.json','big/PAIR23_ANE.npz','big/PAIR23_PACK.npz'): closed(f)
+    onink() or sys.exit('an outline lies beside the ink'); t=time.time(); z=np.load(f'{H}/big/SKIN22_AT.npz'); k0,Ms=z['k'],z['m']; v0=np.load(f'{H}/big/SKIN22_PACK.npz')['v']; LB=json.load(open(f'{H}/out/BARE92.json')); D=donors(); FZ=json.load(open(f'{H}/out/S21_form.json')); R=Q.real(); at=lambda n,a:v0[np.flatnonzero((k0[:,0]==n)&(k0[:,1]==a))[0]]; todo=sorted((D[int(i)][h],h,int(n),int(i)) for n,_,i in k0[k0[:,1]==0] for h in (0,1)); V=[];K=[];old=None; SS={a:[] for a in (*NEW,*OLD)}; kp={a:[] for a in SS}; S0=[];K0=[]; hs=[]
+    for j,h,n,i in todo:          # host by host, one in memory at a time
+        q=C0.Host(LB,j,Ms[n],old if old is not None and old.j==j else None); old=q; assert (at(n,20+h)==q.C[I]).all(),('not the host skin22 used',n,i,j)
+        if q.i.sum()<400: say(f'place {i} host {j}: under 400 px of known face; marks not counted here')
+        if sum(c[1]==20 for c in K)<2 and h==0 and n not in [c[0] for c in K if c[1]==20]: V.append(at(n,20).copy()); K.append((n,20,i,j))          # control
+        sd=5000+20*n+10*h; d=Q.plates(q,FZ['share'],FZ['top'],sd); Y={60:q.made(d,FZ['rho']),62:q.made(d,-d[0].sum()/d[1].sum()),64:q.made(Q.plates(q,FZ['share'],FZ['top'],sd,True),X.AIR)}
+        for a in NEW: V.append(Y[a][I].copy()); K.append((n,a+h,i,j))
+        if q.i.sum()>=400:
+            E=Q.under(q); S0.append(q.S0/q.S0[0]); K0.append((E&q.f0[1]).sum()/E.sum()); hs.append(j)
+            for a in SS: s,k_=Q.both(q,Y[a] if a in Y else whole(q,at(n,a+h))); SS[a].append(s/s[0]); kp[a].append(k_)
+        say(f'host {j} place {i}  {time.time()-t:.0f}s')
+    S0,K0,hs=np.array(S0),np.array(K0),np.array(hs); u=np.unique(hs); r=np.random.default_rng(5); draw=[np.concatenate([np.flatnonzero(hs==a) for a in r.choice(u,len(u))]) for _ in range(1000)]; G={}; say(f'MARKS WITHOUT ANY NET, {len(S0)} places on {len(u)} hosts; real ink in its own place: '+' '.join(f'{k} {R[k][0]:+.2f}' for k in KEYS))
+    for a in SS:
+        s=np.array(SS[a]); k_=np.array(kp[a]); f=lambda j:dict(C0.marks(s[j].sum(0),S0[j].sum(0)),kept=float(k_[j].mean()/K0[j].mean())); m=f(np.arange(len(s))); b=[f(j) for j in draw]; m['range']={k:[float(c) for c in np.percentile([x[k] for x in b],(2.5,97.5))] for k in KEYS}; m['off']=Q.off(m,R); G[str(a)]=m; say(f'  {(NEW|OLD)[a]:34s} '+' '.join(f'{k} {m[k]:+.2f} [{m["range"][k][0]:+.2f}, {m["range"][k][1]:+.2f}]' for k in KEYS)+('   keeps the marks' if Q.gate(m,R) else '   misses '+', '.join(k for k in KEYS if abs(m['off'][k])>1)))
+    json.dump(G,open(f'{H}/out/PAIR23_marks.json','w')); f=f'{H}/big/PAIR23_PACK.npz'; np.savez(f'{H}/big/PAIR23_AT.npz',k=np.array(K)); np.savez(f,v=np.array(V,np.uint8),scroll=np.array('PHerc 0139')); say(f'{len(V)} crops  md5 {hashlib.md5(open(f,"rb").read()).hexdigest()}  {time.time()-t:.0f}s')
+def one(r): return ('LOUDER' if r[1]>1.25 else 'AS LOUD') if r[0]>=.80 and r[1]>=.50 else 'FALLS SHORT' if r[0]<.60 and r[2]<1 else 'NOT DECIDED'
+SAY={'LOUDER':"MY INK IS LOUDER THAN REAL INK'S OWN SKIN ON THE SAME PAPYRUS",'AS LOUD':"MY INK IS AS LOUD AS REAL INK'S OWN SKIN ON THE SAME PAPYRUS",'FALLS SHORT':"MY INK FALLS SHORT OF REAL INK'S OWN SKIN ON THE SAME PAPYRUS",'NOT DECIDED':'NOT DECIDED'}
+def verdict(r,r2,real):
+    """r: mine to real ink's skin less the untouched host; r2: mine to real ink's skin less the strange bare skin (the judge 25 Dec 18:43: two rulers), each with its range; real: real ink's skin less a strange bare skin, log odds. The same word by both rulers, else NOT DECIDED; LOUDER by one and AS LOUD by the other is AS LOUD"""
+    if real[0]<.4 or real[1]<=0: return "CAN'T TELL: REAL INK'S OWN SKIN ISN'T HEARD ON THIS PAPYRUS"
+    a,b=one(r),one(r2); return SAY[a] if a==b else SAY['AS LOUD'] if {a,b}=={'LOUDER','AS LOUD'} else f"NOT DECIDED (real ink less the untouched host: {a}; less a strange bare skin: {b})"
+def twin(tw):
+    """the judge's second thing: AS LOUD and LOUDER are told together with the share the same plates torn out bring (tw: inside, inside less outside), and with a tail if that is half or more in either"""
+    m=max(tw); return f"; THE SAME PLATES TORN OUT, NO INK, BRING {tw[0]:.2f} / {tw[1]:.2f} OF IT"+(": INK OR ONLY ITS SHAPE ISN'T KNOWN" if m>=.5 else '')
+def fresh(less):
+    """what the same ink brought on the test page's 20 fresh windows, log odds over the untouched host, place by place, and the windows"""
+    k=np.load(f'{H}/big/S21_AT.npz')['k']; g=A.lo(np.load(f'{H}/big/S21_ANE.npz')['p']); M,_,_=C0.outlines(); a=np.array([C0.seen(g[x],M[k[x,2]],less) for x in range(len(k))]); return a[k[:,3]==0]-a[k[:,3]==-1],k[k[:,3]==-1,1]
+def louder(x,wx,fr,n=4000):
+    """mean here less mean there, both sets of windows drawn again, 95 %, small-number factor"""
+    r=np.random.default_rng(3); y,wy=fr; pick=lambda v,w:(lambda u:np.array([v[np.concatenate([np.flatnonzero(w==a) for a in r.choice(u,len(u))])].mean() for _ in range(n)]))(np.unique(w)); m=float(x.mean()-y.mean()); q=np.percentile(pick(x,wx)-pick(y,wy),(2.5,97.5)); u=min(len(np.unique(wx)),len(np.unique(wy))); from scipy import stats; c=stats.t.ppf(.975,u-1)/1.96*np.sqrt(u/(u-1)); return m,float(m+c*(q[0]-m)),float(m+c*(q[1]-m))
+tail=lambda d,there:bool(d[1]>0 or d[0]>there/3)          # surely louder here, or louder by more than a third
+def word():
+    closed('out/PAIR23_WORD.json'); z=np.load(f'{H}/big/SKIN22_AT.npz'); k0,Ms=z['k'],z['m']; g0=A.lo(np.load(f'{H}/big/SKIN22_ANE.npz')['p']); k=np.load(f'{H}/big/PAIR23_AT.npz')['k']; p=np.load(f'{H}/big/PAIR23_ANE.npz')['p']; assert len(p)==len(k) and len(g0)==len(k0) and np.isfinite(p).all(); g=A.lo(p); c_=[float(np.abs(g[x]-g0[np.flatnonzero((k0[:,0]==k[x,0])&(k0[:,1]==20))[0]]).max()) for x in np.flatnonzero(k[:,1]==20)]; assert len(c_)==2 and max(c_)<.05,('the same crop, another answer',c_); say(f'two control crops: the same answer again (largest gap {max(c_):.3f})'); W=S.places(); ns=k0[k0[:,1]==0,0]; pl=k0[k0[:,1]==0,2]; D=donors(); hs=np.array([D[int(i)][h] for h in (0,1) for i in pl]); win=np.array([f'{W[i][5]}{W[i][6]}' for i in pl]); f=lambda q:f'{q[0]:+.2f} [{q[1]:+.2f}, {q[2]:+.2f}]'; O={}; w_=[]; T_=[]; tw_=[]; wide=lambda a,b:(a[0],min(a[1],b[1]),max(a[2],b[2]))
+    for less in (False,True):
+        a0=np.array([C0.seen(g0[x],Ms[k0[x,0]],less) for x in range(len(k0))]); a1=np.array([C0.seen(g[x],Ms[k[x,0]],less) for x in range(len(k))]); assert np.isfinite(a0).all() and np.isfinite(a1).all()
+        v=lambda n:np.array([a0[(k0[:,0]==q)&(k0[:,1]==n)][0] for q in ns]); u=lambda n:np.array([a1[(k[:,0]==q)&(k[:,1]==n)][0] for q in ns]); T=[v(20),v(21)]; get=lambda n:[(u if n>=60 else v)(n+h)-T[h] for h in (0,1)]; real=get(22); rr=lambda x,y:wide(S.ratio((x[0]+x[1])/2,(y[0]+y[1])/2,win),S.ratio(np.r_[x[0],x[1]],np.r_[y[0],y[1]],hs)); bb=lambda x:wide(C0.boot((x[0]+x[1])/2,win),C0.boot(np.r_[x[0],x[1]],hs)); sub=lambda x,y:[x[0]-y[0],x[1]-y[1]]
+        say(f'{"INSIDE LESS OUTSIDE" if less else "INSIDE THE OUTLINE"}: {len(ns)} strokes on {len(np.unique(win))} windows, {len(np.unique(hs))} bare hosts; log odds: untouched hosts {np.r_[T[0],T[1]].mean():+.2f}, the strokes in their own place {v(0).mean():+.2f}'); own=[v(0)-(v(1)+v(2))/2]*2; O[str(less)]=B={}
+        for n,t in (NEW|OLD).items(): x=get(n); ab=np.r_[x[0]+T[0],x[1]+T[1]]; B[n]=dict(gain=bb(x),to_real=rr(x,real),over=float((ab>0).mean())); say(f'  {t:34s} gain {f(B[n]["gain"])} log odds; to real ink\'s skin {f(B[n]["to_real"])}; over even odds {(ab>0).sum()} of {len(ab)}')
+        strange=sub(real,get(28)); second=rr(get(60),strange); B['to_real_2']=second; say(f'  MINE by the second ruler, to real ink\'s skin less the strange bare skin: {f(second)}'); fr=fresh(less); me=(get(60)[0]+get(60)[1])/2; lo_=louder(me,win,fr); B['mine_here_less_fresh']=lo_; say(f'  MINE here {me.mean():+.2f} log odds, on FILED_SHEET\'s {len(np.unique(fr[1]))} fresh windows {fr[0].mean():+.2f}: difference {f(lo_)}'+('  LOUDER HERE' if tail(lo_,fr[0].mean()) else '')); T_.append(tail(lo_,fr[0].mean()))
+        sure=bb(strange); d=bb(sub(get(60),real)); tw=rr(get(64),get(60)); B['sure'],B['diff'],B['torn_to_ink']=sure,d,tw; tw_.append(tw[0]); w_.append(verdict(B[60]['to_real'],second,sure)); say(f'  real ink\'s skin less a strange bare skin {f(sure)}; mine less real ink\'s skin {f(d)}; the torn-out plates bring {f(tw)} of my inked ones; real ink\'s skin here against the strokes in their own place {f(rr(real,own))}\n  {w_[-1]}')
+    G=json.load(open(f'{H}/out/PAIR23_marks.json')); R=Q.real(); rough='' if G['22']['bright']>=.5*R['bright'][0] else f" (ROUGH: moved real ink keeps only {G['22']['bright']:+.1f} of {R['bright'][0]:+.1f} grey)"; w=(w_[0] if w_[0]==w_[1] else f'NOT DECIDED (inside: {w_[0]}; inside less outside: {w_[1]})')+(', ON THE PAPYRUS IT WAS MADE ON; FRESH HOSTS MUST CONFIRM IT' if any(T_) and w_[0]==w_[1] and w_[0] in (SAY['AS LOUD'],SAY['LOUDER']) else '')+(twin(tw_) if w_[0]==w_[1] and w_[0] in (SAY['AS LOUD'],SAY['LOUDER']) else '')+rough; say('WORD: '+w); json.dump(dict({q:{str(n):B_ for n,B_ in O[q].items()} for q in O},word=w),open(f'{H}/out/PAIR23_WORD.json','w'))
+def test():
+    ok=lambda t,c:say(('PASS ' if c else 'FAIL ')+t); V=verdict; s=(.9,.4,1.4)
+    W=lambda r,s_: V(r,r,s_)
+    ok('the words',W((.9,.6,1.3),s).endswith("AS LOUD AS REAL INK'S OWN SKIN ON THE SAME PAPYRUS") and W((1.6,1.3,2.),s).startswith('MY INK IS LOUDER') and W((.4,.2,.7),s).startswith('MY INK FALLS SHORT') and W((.7,.4,1.1),s)=='NOT DECIDED' and W((.9,.4,1.5),s)=='NOT DECIDED' and W((.5,.2,1.2),s)=='NOT DECIDED' and W((.9,.6,1.3),(.3,.1,.5)).startswith("CAN'T") and W((.9,.6,1.3),(.9,-.1,1.9)).startswith("CAN'T"))
+    ok('two rulers: a word only if both say it; louder by one and as loud by the other is as loud',V((.7,.45,1.1),(.9,.6,1.4),s).startswith('NOT DECIDED (') and V((.5,.3,.8),(.62,.4,.95),s).startswith('NOT DECIDED (') and V((.9,.6,1.3),(1.6,1.3,2.),s)==SAY['AS LOUD'] and V((.5,.3,.8),(.55,.35,.9),s)==SAY['FALLS SHORT'] and V((.5,.3,.8),(.9,.6,1.3),s).startswith('NOT DECIDED ('))
+    ok('the twin in the sentence: its share always, the tail from half on',twin([.3,.4]).endswith('.40 OF IT') and twin([.3,.5]).endswith("ISN'T KNOWN") and twin([.6,.2]).endswith("ISN'T KNOWN"))
+    ok('the tail: surely louder, or by more than a third; not else',tail((.2,.05,.4),.76) and tail((.3,-.1,.7),.76) and not tail((.2,-.1,.5),.76) and not tail((-.3,-.6,.1),.76)); fr=fresh(False); q_=louder(fr[0]+1.,fr[1],fr); ok(f'on the fresh windows my ink brought {fr[0].mean():+.2f} log odds (told: .76); the same set, one louder: difference {q_[0]:+.2f} [{q_[1]:+.2f}, {q_[2]:+.2f}]',abs(fr[0].mean()-.757)<.02 and abs(q_[0]-1)<1e-6 and q_[1]<1<q_[2])
+    LB=json.load(open(f'{H}/out/BARE92.json')); D=donors('skin11_cut.log'); j=D[0][0]; m=S.outline(S.places()[0])[8:168,8:168]; h=C0.Host(LB,j,m); FZ=json.load(open(f'{H}/out/S21_form.json')); d=Q.plates(h,FZ['share'],FZ['top'],7); Y=h.made(d,FZ['rho']); q0=Q.both(h,h.C); q1=Q.both(h,Y); q2=Q.both(h,whole(h,Y[I])); e=C0.marks(q1[0]/q1[0][0],h.S0/h.S0[0]); e2=C0.marks(q2[0]/q2[0][0],h.S0/h.S0[0]); ok(f'host {j}: my ink is brighter by {e["bright"]:+.2f}, changes nothing outside the outline ({np.abs(Y.astype(int)-h.C)[:,~ndi.binary_dilation(np.pad(m,8),iterations=8)].max()} grey), and the marks from the pack crop are those from the whole stack ({e2["bright"]:+.2f})',e['bright']>.5 and np.abs(Y.astype(int)-h.C)[:,~ndi.binary_dilation(np.pad(m,8),iterations=8)].max()<=1 and abs(e['bright']-e2['bright'])<.15); ok('the untouched host has no marks of its own',abs(C0.marks(q0[0]/q0[0][0],h.S0/h.S0[0])['bright'])<.05)
+    ok(f'the hosts of the first cut: {sorted({a for x in D.values() for a in x})}',{a for x in D.values() for a in x}<=set(json.load(open(f'{H}/out/F20_hosts.json'))['choose']))
+if __name__=='__main__': dict(cut=cut,word=word,test=test,onink=onink)[mode]()

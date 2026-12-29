@@ -1,0 +1,2 @@
+"""the letters built from the reduced pack = the filed list, exactly (read_p4m checks each); memory and time; no reader, no score"""
+import sys, os, time, resource; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import safe_twice as M; sys.path.insert(0, M.F); os.chdir(M.F); import score_ft as S; Q = S.Q; t = time.time(); M.lite(Q.imp('read_p4m').R.cg5, M.names_of('P4A')); P, K, c = Q.letters('P4A'); print(len(P.names), 'windows,', c, f'{time.time() - t:.0f} s, peak {S.foot()}')

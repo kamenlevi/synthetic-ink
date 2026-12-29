@@ -1,0 +1,14 @@
+"""Can the place inside a crop alone tell ink from blank? Labels only: no CT value, no reader, no score of any run. For each arm's own training batches (screen2d.py's pools, seeds 31 / 41): a map of how often each px of the 128 x 128 crop is ink when it is labelled, learned on 150 batches; then this one fixed map 'reads' 150 other batches of the same arm. AUC .5 = the place says nothing.
+Printed for the ink crops alone (blank px against ink px inside a crop, as in cross_read.py) and for all 16 crops together (what the training loss sees); also the loss a reader would reach that knows only the place, beside the real training loss, and how the same map does on real crops.
+"""
+import json, os, sys; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import numpy as np, screen2d as S; from scipy.stats import rankdata; from scipy.ndimage import gaussian_filter; A, M = S.A, S.M; cg5, px, a2, run = A.frozen(); pack, split, root = sys.argv[1:4]; nb = int(sys.argv[4]) if len(sys.argv) > 4 else 150; SP = json.load(open(split))
+def auc(p, y): a, b = p[y == 1], p[y == 0]; r = rankdata(np.concatenate([a, b])); return (r[:len(a)].sum() - len(a) * (len(a) + 1) / 2) / (len(a) * len(b))
+def pmap(Y, sg=3): f = lambda a: gaussian_filter(a.astype(float), sg); return (f((Y == 1).sum(0)) + .5) / (f((Y != 255).sum(0)) + 1)
+def inside(m, Y): v = [auc(m[y != 255], y[y != 255]) for y in Y if (y == 1).sum() >= 60 and (y == 0).sum() >= 60]; return float(np.mean(v))
+T = {}
+for c, s in (('0B', 31), ('1B', 41)):
+    D = A.Data(pack, int(c[0])); TU = A.units(px, D, D.names); w = SP['cells'][c]; d = f'{root}/ink_{c}'; src = S.sources(D, d, c, w['train']); W = a2.order(D, TU, {D.seg[n] for n in w['train']}, s); K = M.Ink(d, c, pack, D, A.md5f(split), False)
+    for arm in ('RP', 'SO'):
+        pool = M.pool_of(a2, px, D, TU, W, arm, M.ts(c, s), K) if arm == 'SO' else S.restrict(a2.Pool(D, TU, W), W, S.real_part(a2, D, TU, src, s, 100)); g = np.random.default_rng([M.ts(c, s), 4242]); Y = [np.concatenate([np.asarray(pool.batch(g)[1]) for _ in range(nb)]) for _ in '12']; ink = [y[(y == 1).any((1, 2))] for y in Y]; T[c, arm] = ink; m = pmap(ink[0]); a = Y[1]; inkc = (a == 1).any((1, 2)); q = np.where(inkc[:, None, None], m, .5); k = a != 255
+        print(f'{c} {arm}: {len(ink[0])} ink crops; ink share of labelled px by distance from the crop centre 0-16 / 16-32 / 32-48 / 48-64 / corners:', [round(float((ink[0][:, r] == 1).sum() / max((ink[0][:, r] != 255).sum(), 1)), 2) for r in [(lambda z: (z >= lo) & (z < hi))(np.hypot(*np.mgrid[-63.5:64, -63.5:64])) for lo, hi in ((0, 16), (16, 32), (32, 48), (48, 64), (64, 99))]], f'| PLACE ALONE reads the ink crops: AUC {inside(m, ink[1]):.3f}', flush=True)
+    print(f"{c}: the map of SO on RP's real crops {inside(pmap(T[c, 'SO'][0]), T[c, 'RP'][1]):.3f}; the map of RP on SO's painted crops {inside(pmap(T[c, 'RP'][0]), T[c, 'SO'][1]):.3f}")

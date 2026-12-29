@@ -1,0 +1,10 @@
+"""ground0211.py (lab ownink): 0211's allowed bare papyrus (the test rules: class 1 below height 3,900, 160 voxels clear of the 27 fields; lab grow's GROUND.npz over lab ink0211's INK0211_ground) in the maker's window form: 16 crops of 256 px side by side in a window of 1,024. the judge's yes: BOARD 23 Dec 16:56:24. A px that isn't allowed is 0 in all layers and unknown. This Mac only.
+  ground0211.py OUT [FOLDER with x.npy, y.npy  GROUND.npz  ROLL]        -> OUT/v.npy, b0.npy, at.npy (which crop lies where), INFO.json. maker.look() keeps a crop inside one of the 16 ('tiles')"""
+import os, sys, json, hashlib; os.environ.setdefault('OMP_NUM_THREADS', '1'); import numpy as np
+G = 'DISK/Prizes/READERWORK11/INK0211_ground'; GR = 'DISK/Prizes/OURREADER_W/MOVED/GROUND.npz'; md5 = lambda p: hashlib.file_digest(open(p, 'rb'), 'md5').hexdigest()
+def main(out, G=G, GR=GR, roll='0211'):
+    z = np.load(GR); x, y = np.load(f'{G}/x.npy', mmap_mode='r'), np.load(f'{G}/y.npy', mmap_mode='r'); A = np.unpackbits(z['allow'], axis=2).astype(bool); assert x.shape[1:] == (17, 256, 256) and A.shape == y.shape == (len(x), 256, 256), (x.shape, A.shape, y.shape)
+    one = A & (np.asarray(y) == 0); k = np.flatnonzero(one.mean((1, 2)) > .5); n = -(-len(k) // 16); os.makedirs(out); V, B = (np.lib.format.open_memmap(f'{out}/{f}.npy', 'w+', np.uint8, s) for f, s in (('v', (n, 17, 1024, 1024)), ('b0', (n, 1024, 1024)))); B[:] = 255
+    for j, i in enumerate(k): w, t = divmod(j, 16); c = np.s_[t // 4 * 256:t // 4 * 256 + 256, t % 4 * 256:t % 4 * 256 + 256]; V[(w, slice(None)) + c] = np.where(A[i], np.asarray(x[i]), 0); B[(w,) + c] = np.where(one[i], 0, 255)
+    V.flush(); B.flush(); np.save(f'{out}/at.npy', k); json.dump(dict(what=roll + ' ground, the test rules, for the maker', crops=len(k), of=len(x), pieces=len({str(z['src'][i]).split('|')[0] for i in k}), bare_px=int(one[k].sum()), sources={f: md5(f) for f in (GR, f'{G}/x.npy', f'{G}/y.npy')}, tiles=256, md5={f: md5(f'{out}/{f}') for f in ('v.npy', 'b0.npy', 'at.npy')}), open(f'{out}/INFO.json', 'w'), indent=1); print(open(f'{out}/INFO.json').read())
+if __name__ == '__main__': main(*sys.argv[1:])

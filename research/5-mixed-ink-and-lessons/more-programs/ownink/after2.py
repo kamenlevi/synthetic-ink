@@ -1,0 +1,7 @@
+"""prints made AFTER the word of the second count (not in the test page or its amendment; they change no word): made against real strokes at equal number, and how large a gain each arm's size could have shown"""
+import numpy as np
+z = np.load('LABS/ownink/nt2/count_r.npz'); K = z['K']; u = np.unique(K); at = [np.flatnonzero(K == k) for k in u]; r = np.random.default_rng(1)
+def w(t, X):
+    m = [np.nanmean(X[r.integers(0, 5, 5)][:, np.concatenate([at[i] for i in r.integers(0, len(u), len(u))])]) for _ in range(6000)]; q = np.percentile(m, (.5, 2.5, 97.5, 99.5)); print(f'{t:44s} {np.nanmean(X):+.4f} 95 [{q[1]:+.4f}, {q[2]:+.4f}] 99 [{q[0]:+.4f}, {q[3]:+.4f}] spread {np.std(m):.4f} by draw', np.nanmean(X, 1).round(3).tolist())
+w('200 made (mix) less 200 real', z['mix'] - z['real']); w('100 calculated less 100 real', z['calc'] - z['real150']); w('200 real less 100 real', z['real'] - z['real150']); w('100 real less 38, at 99', z['real150'] - z['38']); w('calculated less 38, at 99', z['calc'] - z['38'])
+d = np.nanmean(z['calc'] - z['38'], 0); print('windows where calculated helps', sum(np.nanmean(d[a]) > 0 for a in at), 'of', len(u)); d = np.nanmean(z['real'] - z['38'], 0); print('windows where 200 real help', sum(np.nanmean(d[a]) > 0 for a in at), 'of', len(u)); s = np.array([np.nanmean(d[a]) for a in at]); print('the largest three windows give', (np.sort(s)[::-1][:3].sum() / s.sum()).round(2), 'of the real gain; without the best one', (np.delete(s, s.argmax()).mean()).round(4))

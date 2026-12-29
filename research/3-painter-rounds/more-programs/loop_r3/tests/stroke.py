@@ -1,0 +1,10 @@
+"""stroke.py: outline masks only. Stroke width (difftable's shape row 5 and lab scale's 'thick') of: the public stock as it is (one outline a donor letter), version 2's draw, version 2's draw restricted to outlines that fit whole on 0211's bare px (tests/feas.py's host map), and the same with the stroke step shifted."""
+import sys, io, contextlib, numpy as np, cv2, importlib.util as iu
+a = sys.argv; sys.argv = ['x', '0', '5']; src = open('LABS/loop_r3/tests/feas.py').read().split("def dist_ok")[0]; exec(src); sys.argv = a
+def thick(K): d = cv2.distanceTransform(np.pad(K.astype(np.uint8), 1), cv2.DIST_L2, cv2.DIST_MASK_PRECISE); m = (d >= cv2.dilate(d, np.ones((3, 3)))) & (d > 0); return 2 * float(np.median(d[m])) if m.any() else np.nan
+def w2(K): d = cv2.distanceTransform(np.pad(K.astype(np.uint8), 1), cv2.DIST_L2, cv2.DIST_MASK_PRECISE); return 4 * float(d[d > 0].mean())          # mean distance x 4 = the width of a bar
+def th2(K): c, _ = cv2.findContours(np.pad(K.astype(np.uint8), 1), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE); return 2 * float(K.sum()) / max(sum(cv2.arcLength(x, True) for x in c), 1)          # lab scale scale.py thick()
+fits = lambda K: any((cv2.matchTemplate((~OK[k][0]).astype(np.float32), K.astype(np.float32), cv2.TM_CCORR) < .5).any() for k in OK if OK[k][0].any())
+one = [np.flatnonzero((ids == u) & ok_)[0] for u in np.unique(ids[ok_])]; S = [L[i][np.ix_(L[i].any(1), L[i].any(0))].astype(bool) for i in one]
+def rep(n, G): print(f'{n}: {len(G)} outlines; ridge width median {np.median([thick(k) for k in G]):.1f}, mean-distance width median {np.median([w2(k) for k in G]):.1f}, area median {np.median([k.sum() for k in G]):.0f}; lab scale width median {np.median([th2(k) for k in G]):.1f} (quartiles {np.percentile([th2(k) for k in G], [25, 75]).round(1).tolist()})', flush=True)
+rep('public stock, each donor letter once', S); D = [shape(c) for c in rng.choice(len(BS), 600, p=BS)]; D = [k for k in D if k is not None]; rep('version 2 draw', D); Z = [k for k in D if fits(k)]; rep('version 2 draw that fits on 0211 bare px', Z); print('share that fits', len(Z) / len(D))

@@ -1,0 +1,7 @@
+import sys,json,os; sys.path.insert(0,'code'); import numpy as np,mach as M,reg as G,patch as P,surf as SF,matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt; from scipy import ndimage as ndi
+CA='TMP'; S=[l for f in ('out/FIRST12.json','out/MORE16.json') for l in json.load(open(f)) if os.path.exists(f'{CA}/{os.path.basename(M.pf(l))}')]; ids=[int(a) for a in sys.argv[1].split(',')]; fig,ax=plt.subplots(len(ids),4,figsize=(26,6.6*len(ids)))
+for r,n in enumerate(ids):
+    z=np.load(f'{CA}/{os.path.basename(M.pf(S[n]))}'); V=z['V'].astype(np.float32)/2; bot=z['bot']; ok=np.isfinite(bot); f=np.where(ok,bot,ndi.gaussian_filter(np.where(ok,bot,0),4)/(ndi.gaussian_filter(ok*1.,4)+1e-3)); fs=ndi.gaussian_filter(f,2.5); y,x=np.indices(f.shape); lab=z['lab']
+    def at(face,um): o=0; [o:=o+(lambda q,i:V[i,y,x]*(1-q+i)+V[np.minimum(i+1,len(V)-1),y,x]*(q-i))(np.clip(face-u/2.399,0,len(V)-1.001),np.clip(face-u/2.399,0,len(V)-1.001).astype(int)) for u in um]; return o/len(um)
+    for c,(im,t,a,b) in enumerate(((at(fs,(-6,-9,-12)),'6-12 um OUTSIDE the smoothed face',30,110),(at(fs,(-3,0)),'0-3 um outside',40,130),(at(f,(3,5.5,8)),'3-8 um inside the face',60,150),(at(f,(18,22,26)),'18-26 um inside',60,150))): ax[r,c].imshow(im,cmap='gray',vmin=a,vmax=b); ax[r,c].contour(lab==1,[.5],colors='r',linewidths=.9); ax[r,c].set_title(f'{n} {S[n][0]}: {t}'); ax[r,c].axis('off')
+plt.tight_layout(); plt.savefig('out/view7.png',dpi=44)

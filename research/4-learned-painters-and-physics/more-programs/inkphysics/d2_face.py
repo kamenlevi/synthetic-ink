@@ -1,0 +1,18 @@
+"""d2_face.py SCROLL SPEC.json: as d2_quick.py, but with a choice of FACE on which the ink is laid. SPEC: {name: [recipe, {kind: raw|half|const, smooth: px, shift: layers}]}. Results out/D2F_<scroll>.json"""
+import sys,json,os,time; sys.path.insert(0,'LABS/inkphysics/code'); import numpy as np,bench as BE,feats as FE,ink,pub,patch as P,face2 as F2; from scipy import ndimage as ndi
+H=pub.H; A_='DISK/Prizes/atra9'; n=sys.argv[1]; sp=json.load(open(sys.argv[2])); fo=f'{H}/out/D2F_{n}.json'; O=json.load(open(fo)) if os.path.exists(fo) else {}; K9=(('sb',1.0),('s',1.1075),('E',116.),('true',1245.)); t0=time.time(); s=dict(np.load(f'{H}/big/D2/quick_{n}.npz')); C=s['C']+.05*np.trace(s['C'])/42*np.eye(42); U=np.unique(s['wa']); ia=[np.flatnonzero(s['wa']==u) for u in U]; ib=[np.flatnonzero(s['wb']==u) for u in U]; m=np.average([s['A'][a].mean(0)-s['B'][b].mean(0) for a,b in zip(ia,ib)],axis=0,weights=[len(a)**.5 for a in ia]); G=np.linalg.inv(C); den=np.array([len(a) for a in ia],float); J=[np.random.default_rng(k).integers(0,len(U),len(U)) for k in range(600)]
+def judge(v): w=G@v; return np.array([(lambda a,b:((np.searchsorted(b,a,'left')+np.searchsorted(b,a,'right'))/2/len(b)).sum())(s['A'][a]@w,np.sort(s['B'][b]@w)) for a,b in zip(ia,ib)])
+R=judge(m); val=lambda q,i=slice(None):q[i].sum()/den[i].sum(); W=json.load(open(f'{H}/out/OPEN_WINDOWS.json')); WI={'0139':json.load(open(f'{H}/out/SPEC2.json'))['_windows'][3::9][:7],'0841':[2,7,12,17,22,27,32],'0009B':[3,21,40,62,85,101,120]}[n]; Mx={'0139':{},'0841':dict(thr=82.5,air=49.5),'0009B':dict(thr=80.5,K=K9,air=47.5)}[n]; L=[]
+for i in WI:
+    if n=='0139': z=np.load(f'{H}/big/L_a/{i}.npz'); v=np.asarray(np.load(f'{P.A}/y139{W[i][5]}/v.npy',mmap_mode='r')[W[i][6]])
+    else: pk='new0841a' if n=='0841' else 'new0009b'; z=np.load(f'{H}/big/D2/{pk}_{i}.npz'); v=np.asarray(np.load(f'{A_}/{pk}/v.npy',mmap_mode='r')[i])
+    thr=Mx.get('thr',78.); raw=ink.face(v,thr); hf,dp=F2.half(v,thr); L.append((i,v,np.unpackbits(z['m'])[:1<<20].reshape(1024,1024).astype(bool),ndi.binary_erosion(np.pad(z['n']>.9,1,constant_values=True))[1:-1,1:-1],z['full']>.9,BE.level(z['X'],ndi.binary_erosion(np.pad(z['n']>.9,1,constant_values=True))[1:-1,1:-1],s['sd']),raw,hf)); d=(raw-hf)[np.isfinite(raw)&np.isfinite(hf)]; print(f'  window {i}: found by threshold on {np.isfinite(raw).mean():.2f}, by half-way on {np.isfinite(hf).mean():.2f}; layers 10/50/90 %: {np.nanpercentile(raw,[10,50,90]).round(1).tolist()} against {np.nanpercentile(hf,[10,50,90]).round(1).tolist()}; more than 1.5 layers apart on {(np.abs(d)>1.5).mean():.2f}',file=sys.stderr,flush=True)
+print(f'PHerc {n}: taught by its own real ink {val(R):.4f}; {time.time()-t0:.0f}s',flush=True); cs=lambda a,b:float(a@G@b/np.sqrt((a@G@a)*(b@G@b)))
+for nm,(par,fc) in sp.items():
+    if nm in O: continue
+    par={k:tuple(x) if isinstance(x,list) else x for k,x in par.items()}; D=[]
+    for i,v,mk,ok,full,X,raw,hf in L:
+        f={'raw':raw,'half':hf,'const':np.where(np.isfinite(hf),np.nanmedian(hf),np.nan)}[fc.get('kind','raw')]; f=F2.smooth(f,fc['smooth']) if fc.get('smooth') else f; f=f+fc.get('shift',0.); c=ok&full
+        if c.sum()<5: continue
+        d,_,_=ink.change(v,mk,dict(par,**Mx),seed=int(i),f=f.astype(np.float32)); Y,_=FE.raw(np.where(v>0,np.clip(np.rint(v+d),1,255),0).astype(np.uint8)); D.append((BE.smooth(BE.level(Y,ok,s['sd']),ok)-BE.smooth(X,ok))[c])
+    d=np.concatenate(D).mean(0); q=judge(d); b=[(val(q,j)-.5)/(val(R,j)-.5) for j in J]; O[nm]=[round((val(q)-.5)/(val(R)-.5),3),round(cs(d,m),2)]+[round(float(x),3) for x in d]; json.dump(O,open(fo,'w')); print(f'  {nm:34s} {O[nm][0]:.2f} of real [{np.percentile(b,2.5):.2f}, {np.percentile(b,97.5):.2f}] (like {O[nm][1]:+.2f})  {time.time()-t0:.0f}s',flush=True)

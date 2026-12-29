@@ -1,0 +1,19 @@
+"""Made ink of the second generator, laid on ALL bare papyrus of the fine patches and measured in the 2.4 um scan exactly as real ink was: profile under the face at equal thickness, likeness of the skin with what lies under it, relief, direction, power of the skin. Against the real numbers (t20, t23, t31, t41).   t43_fit.py SPEC.json NPATCH"""
+import sys,os,json,time; sys.path.insert(0,'LABS/inkphysics/code'); import numpy as np,fineink as FI,mach as M,patch as P,surf as SF; from scipy import ndimage as ndi
+CA='TMP'; S=[l for f in ('out/FIRST12.json','out/MORE16.json') for l in json.load(open(f)) if os.path.exists(f'{CA}/{os.path.basename(M.pf(l))}')]; TB=[8,14,19,25,33,45]; rel=np.arange(-3,11,1.)
+def stats(V,sel,mid):
+    top,bot=SF.faces(V,68.,mid); ok=np.isfinite(top)&(bot<V.shape[0]-14)&(top>6); th=bot-top; o={}; o['prof']=[SF.profile(V,bot,sel&ok&(th>=a)&(th<b),rel,-1) if (sel&ok&(th>=a)&(th<b)).sum()>300 else np.full(len(rel),np.nan) for a,b in zip(TB[:-1],TB[1:])]; ok2=ok&(th>17); g=np.where(ok,bot,0); y,x=np.indices(ok.shape); w=lambda A,s,k=ok:ndi.gaussian_filter(np.where(k,A,0),s)/(ndi.gaussian_filter(k*1.,s)+1e-3)
+    def sl(um): r=0; [r:=r+(lambda zz,i:V[i,y,x]*(1-zz+i)+V[i+1,y,x]*(zz-i))(np.clip(g-u/2.399,0,len(V)-1.001),np.clip(g-u/2.399,0,len(V)-1.001).astype(int)) for u in um]; return r/len(um)
+    K,D1=sl((3,5.4,7.8,10.2)),sl((14,16.4,18.8,21.2)); e=ndi.binary_erosion(ok2,iterations=2)&sel; c=[];pw=[]
+    for s1,s2 in ((.9,1.8),(1.8,3.6),(3.6,7.2)): a,b=w(K,s1)-w(K,s2),w(D1,s1)-w(D1,s2); c.append((a[e]*b[e]).mean()/np.sqrt((a[e]**2).mean()*(b[e]**2).mean())); pw.append(np.log((a[e]**2).mean()))
+    e1=ndi.binary_erosion(ok,iterations=2)&sel; rf=[np.log(np.median(np.abs(((w(g,s1) if s1 else g)-w(g,s2))[e1]))) for s1,s2 in ((0,1.8),(1.8,3.6),(3.6,7.2))]; dr=[]
+    for s1,s2 in ((1.8,3.6),(3.6,7.2)): p=w(K,s1)-w(K,s2); gx,gy=np.gradient(p,axis=1),np.gradient(p,axis=0); u=lambda v:ndi.uniform_filter(np.where(ok,v,0),36); J=(u(gx*gx),u(gy*gy),u(gx*gy)); co=np.sqrt((J[0]-J[1])**2+4*J[2]**2)/(J[0]+J[1]+1e-6); q=(ndi.uniform_filter(sel*1.,36)>.9)&(ndi.uniform_filter(ok*1.,36)>.9); dr.append(co[q].mean() if q.sum()>200 else np.nan)
+    o.update(like=c,pow=pw,relief=rf,dir=dr,skin=[K[e1].mean()]); return o
+if __name__=='__main__':
+    sp=json.load(open(sys.argv[1])); n=int(sys.argv[2]); R={q:[] for q in sp}; t=time.time()
+    for l in S[:n]:
+        d=np.load(M.pf(l)); z=np.load(f'{CA}/{os.path.basename(M.pf(l))}'); F=d['F2']; h,w_=F.shape[1]//2*2,F.shape[2]//2*2; F=F[:,:h,:w_]; bot=np.kron(z['bot'],np.ones((2,2)))[:h,:w_]; sel=(z['lab']==0); mask=np.kron(sel,np.ones((2,2)))[:h,:w_]; mid=54.-z['sh'][0]*9.362/2.399; b0=SF.binned(F.astype(np.float32)); s0=stats(b0,sel,mid); RHO=FI.matter2(F)[0]
+        for q,par in sp.items(): D,_=FI.change(F,bot,mask,par,1,RHO); s1=stats(b0+SF.binned(FI.to_fine(D)),sel,mid); R[q].append({k:np.array(s1[k])-np.array(s0[k]) for k in s0}|{'mass':D.sum(0)[mask>0].mean()*2.399*.944/9.362})
+        print(l[0],f'{time.time()-t:.0f}s',file=sys.stderr,flush=True)
+    print('um below the face      ',*[f'{v*2.399:5.0f}' for v in rel],'| skin grey | like skin/below 20-40 40-80 80-160 | skin power same | relief <34 34-68 68-135 | direction 38-77 77-154 | mass'); z=np.load('out/FINE.npz'); k=[int(np.flatnonzero(z['rel']==v)[0]) for v in rel]; pr=np.nanmean(np.nanmean(z['A'],1)[:,0],0)[k]; f=lambda a,m='%+.2f':' '.join(m%v for v in a); print('REAL INK (labels)      ',*[f'{v:5.1f}' for v in pr],'| +5.5 | -0.06 -0.10 -0.13 | -0.11 -0.04 +0.07 | -0.18 -0.09 -0.04 | -0.07 -0.06 |')
+    for q in sp: m={k:np.nanmean([np.nanmean(r[k],0) if k=='prof' else r[k] for r in R[q]],0) for k in R[q][0]}; print(f'{q:23s}',*[f'{v:5.1f}' for v in m['prof']],'|',f(m['skin'],'%+.1f'),'|',f(m['like']),'|',f(m['pow']),'|',f(m['relief']),'|',f(m['dir']),f'| {m["mass"]:.1f}')

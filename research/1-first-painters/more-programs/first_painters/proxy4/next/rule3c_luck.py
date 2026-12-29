@@ -1,0 +1,7 @@
+""""""
+import os, pickle, sys; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import numpy as np, kit3 as K, host3 as HO
+d, hd = sys.argv[1:3]; T = K.load(d, 'TUNE'); C = pickle.load(open(f'{hd}/HOST3_TUNE.pkl', 'rb')); J = T['J']; b, F5 = HO.choose(T, C, np.array([np.std([r[g] for r in T['REAL']]) for g in HO.G]), five=True); i = [k for k, x in enumerate(J) if x['sc'] == 'PHerc0139']; w = K.F.weigh([J[k] for k in i]); r = np.random.default_rng(9); s = lambda S: np.array([S[k]['strength'] for k in i]); lev = s(T['BASE']) - s(T['BLANK']); B5 = [[C[k][j]['num']['strength'] for j in F5[k]] for k in i]
+def pts(v): e = np.argsort(v); c = np.cumsum(w[e]); c = (c - w[e] / 2) / c[-1]; return np.interp([.1, .9], c, v[e])
+real, today = pts(s(T['REAL'])), pts(s(T['BASE'])); lim = np.abs(today - real); print('0139,', len(i), 'letters. real', real.round(4), 'painter v2 today', today.round(4), 'allowed distance', lim.round(4))
+for nm, q in (('painter v2 UNCHANGED, only new spots', 0), ('painter v3, s .80, new spots', .8)):
+    P = np.array([pts(np.array([x[r.integers(len(x))] for x in B5]) + lev * (r.gamma(1 / q ** 2, q ** 2, len(i)) if q else 1)) for _ in range(2000)]); D = np.abs(P - real); print(f'{nm}: points {P.mean(0).round(4)} luck (sd) {P.std(0).round(4)} | fails at 10 % {np.mean(D[:, 0] > lim[0]):.2f}, at 90 % {np.mean(D[:, 1] > lim[1]):.2f}, at either {np.mean((D > lim).any(1)):.2f}')

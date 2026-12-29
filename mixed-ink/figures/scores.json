@@ -1,0 +1,48 @@
+{
+ "what": "area under the curve: how often a px of ink gets a higher answer than a px of the untouched bare place; px 2 or more inside the stroke, all places in one pile",
+ "model": "studio-softloss-20261023, winner of the First Letters prize",
+ "new_shapes": {
+  "all": {
+   "places": 105,
+   "real": 0.824,
+   "ours": 0.9,
+   "same_ink_at_home": 0.892,
+   "bare_laid": 0.556,
+   "twin": 0.504,
+   "ours_95": [
+    0.866,
+    0.928
+   ],
+   "ours_less_real_95": [
+    0.032,
+    0.123
+   ],
+   "ours_less_same_ink_at_home_95": [
+    -0.013,
+    0.028
+   ]
+  },
+  "0139": {
+   "places": 60,
+   "real": 0.822,
+   "ours": 0.916,
+   "same_ink_at_home": 0.891,
+   "bare_laid": 0.593
+  },
+  "0009B": {
+   "places": 45,
+   "real": 0.847,
+   "ours": 0.908,
+   "same_ink_at_home": 0.913,
+   "bare_laid": 0.502
+  }
+ },
+ "moved_strokes": {
+  "places": 106,
+  "real": 0.862,
+  "ours": 0.862,
+  "share_of_the_window_copied": 0.82
+ },
+ "told_apart_from_real_by_simple_programs": "at most 0.77",
+ "share_of_the_ink_px_from_one_donor": 0.89
+}

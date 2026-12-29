@@ -1,0 +1,9 @@
+"""up_count.py NAME=net,net ..: any pixel nets on the windows of D1b (labels looked at AGAIN: development), share of what the four real nets bring, whole windows and windings drawn again"""
+import sys,json,os; sys.path.insert(0,'LABS/inkphysics/code'); import numpy as np,bench as BE,patch as P,feats as FE; from scipy import ndimage as ndi
+H=P.H; L=json.load(open(f'{H}/out/UP_LIST.json')); b0=np.load('DISK/Prizes/atra9/new139up/b0.npy',mmap_mode='r'); A=dict(a.split('=') for a in sys.argv[1:]); A={'real':'real_1,real_2,real_3,real_4',**A}; M={n:np.load(f'{H}/big/N/up_{n}.npy') for v in A.values() for n in v.split(',')}; S={n:[] for n in M}; seg=[]; den=[]
+for j,l in enumerate(L):
+    z=np.load(f'{H}/big/U/{j}.npz'); ok=ndi.binary_erosion(np.pad(z['n']>.9,1,constant_values=True),iterations=1)[1:-1,1:-1]; I,J=FE.cells(np.asarray(b0[l[0]])); a,b=ok&(I>.6)&(I+J>.9),ok&(J>.9)&(I<.02)
+    if a.sum()<4 or b.sum()<50: continue
+    seg.append(l[1]); den.append(a.sum()); [S[n].append(BE.auc_w(M[n][j],a,b).sum()) for n in M]
+den=np.array(den); g=np.unique(seg,return_inverse=True)[1]; G=[np.flatnonzero(g==u) for u in np.unique(g)]; Q={k:np.mean([S[n] for n in v.split(',')],0) for k,v in A.items()}; r=np.random.default_rng(1); f=lambda k,i:Q[k][i].sum()/den[i].sum(); al=np.arange(len(den)); D1=[r.integers(0,len(den),len(den)) for _ in range(3000)]; D2=[np.concatenate([G[q] for q in r.integers(0,len(G),len(G))]) for _ in range(3000)]; sh=lambda k,i:(f(k,i)-.5)/(f('real',i)-.5)
+for k in Q: a,b=[sh(k,i) for i in D1],[sh(k,i) for i in D2]; print(f'{k:20s} {f(k,al):.4f} ({", ".join("%.3f"%(np.sum(S[n])/den.sum()) for n in A[k].split(","))})  share of real {sh(k,al):.2f} windows [{np.percentile(a,2.5):.2f}, {np.percentile(a,97.5):.2f}] windings [{np.percentile(b,2.5):.2f}, {np.percentile(b,97.5):.2f}]')

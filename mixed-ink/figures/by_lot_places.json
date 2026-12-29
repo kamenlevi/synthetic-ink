@@ -1,0 +1,146 @@
+{
+ "what": "the six rows of by_lot.png, 160 px crops in px of 9.362 um on the segment's coarse render; the picture shows the inner 96 px",
+ "licence": "scans and ink maps: Vesuvius Challenge open data, CC BY-NC 4.0. The outlines come from public ink maps made by ink networks, not drawn by a person",
+ "rows": [
+  {
+   "scroll": "PHerc0139",
+   "real_stroke": {
+    "segment": "20250831000000",
+    "y": 2339,
+    "x": 3062
+   },
+   "new_place": {
+    "segment": "20250108000000",
+    "y": 688,
+    "x": 2619
+   },
+   "ink_from": [
+    {
+     "segment": "20260227000000",
+     "y": 4287,
+     "x": 5922
+    }
+   ]
+  },
+  {
+   "scroll": "PHerc0139",
+   "real_stroke": {
+    "segment": "20260311000000",
+    "y": 3122,
+    "x": 1834
+   },
+   "new_place": {
+    "segment": "20260112000000",
+    "y": 1051,
+    "x": 160
+   },
+   "ink_from": [
+    {
+     "segment": "20260302000000",
+     "y": 5464,
+     "x": 6347
+    },
+    {
+     "segment": "20260310000000",
+     "y": 2154,
+     "x": 1739
+    }
+   ]
+  },
+  {
+   "scroll": "PHerc0139",
+   "real_stroke": {
+    "segment": "20260310000000",
+    "y": 2199,
+    "x": 1643
+   },
+   "new_place": {
+    "segment": "20260115000001",
+    "y": 2073,
+    "x": 7295
+   },
+   "ink_from": [
+    {
+     "segment": "20260316000000",
+     "y": 2082,
+     "x": 2426
+    },
+    {
+     "segment": "20260227000000",
+     "y": 4314,
+     "x": 5832
+    }
+   ]
+  },
+  {
+   "scroll": "PHerc0009B",
+   "real_stroke": {
+    "segment": "20250919125754",
+    "y": 5693,
+    "x": 2639
+   },
+   "new_place": {
+    "segment": "20250919125302",
+    "y": 4912,
+    "x": 2464
+   },
+   "ink_from": [
+    {
+     "segment": "20250919125605",
+     "y": 4196,
+     "x": 2450
+    },
+    {
+     "segment": "20250919125605",
+     "y": 4100,
+     "x": 2472
+    }
+   ]
+  },
+  {
+   "scroll": "PHerc0009B",
+   "real_stroke": {
+    "segment": "20250919124917",
+    "y": 897,
+    "x": 1973
+   },
+   "new_place": {
+    "segment": "20250919125754",
+    "y": 5216,
+    "x": 1232
+   },
+   "ink_from": [
+    {
+     "segment": "20250919135915",
+     "y": 3135,
+     "x": 4118
+    }
+   ]
+  },
+  {
+   "scroll": "PHerc0009B",
+   "real_stroke": {
+    "segment": "20250919123506",
+    "y": 4118,
+    "x": 1508
+   },
+   "new_place": {
+    "segment": "20250919135433",
+    "y": 3728,
+    "x": 608
+   },
+   "ink_from": [
+    {
+     "segment": "20250919125754",
+     "y": 5458,
+     "x": 2441
+    },
+    {
+     "segment": "20250919125754",
+     "y": 5587,
+     "x": 2216
+    }
+   ]
+  }
+ ]
+}

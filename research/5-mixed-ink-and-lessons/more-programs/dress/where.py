@@ -1,0 +1,4 @@
+import sys; sys.path.insert(0, '.'); import dress as D, numpy as np
+S = {k: dict(np.load(f'out/ST_{k}.npz'))['S'] for k in [f'{r}_{s}' for r in ('0139', '0841', '0211') for s in ('learn', 'judge')]}; L = {k: np.einsum('bazz->baz', v) for k, v in S.items()}; np.set_printoptions(precision=2, suppress=True, linewidth=170); print('waves', (1 / D.MID).round(1)); [print(k, 'strength, grey^2, along x', L[k].mean(2)[:, 0], '\n                     along y', L[k].mean(2)[:, 2]) for k in ('0139_learn', '0841_learn', '0211_learn')]
+g = lambda a, b, m: round(float(np.sqrt((np.log((L[a][m] + .3) / (L[b][m] + .3)) ** 2).mean())), 2)
+for n, m in (('4 px and longer', slice(0, 8)), ('under 4 px', slice(8, 11))): print(n, {f'{a}|{b}': g(a, b, m) for a, b in (('0139_learn', '0139_judge'), ('0211_learn', '0211_judge'), ('0139_learn', '0841_learn'), ('0139_learn', '0211_learn'), ('0139_judge', '0211_judge'), ('0841_learn', '0211_learn'), ('0841_judge', '0211_judge'))})

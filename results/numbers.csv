@@ -1,0 +1,332 @@
+test,title,kind,outcome,counted,what,value,range
+1.1,Cutting real ink texture onto other bare papyrus,mixed ink,did not work,counted once,"Strong ink, real against synthetic, round 5 (0.5 = indistinguishable)",.587,"[.45,.71]"
+1.1,Cutting real ink texture onto other bare papyrus,mixed ink,did not work,counted once,Bins credited after the control run on round 5,none,
+1.1,Cutting real ink texture onto other bare papyrus,mixed ink,did not work,counted once,"Reader response lost when real ink is added rather than replacing the texture (target and source texture spread, grey levels)",37.6 vs 38.3,
+1.2,Moving bare papyrus makes a strong reader see ink,what readers see,worked,counted twice,"Moved bare patch against untouched, faint outlines (AUC)",.766,"[.703, .827]"
+1.2,Moving bare papyrus makes a strong reader see ink,what readers see,worked,counted twice,"Moved bare patch against untouched, mid outlines (AUC)",.680,"[.606, .751]"
+1.2,Moving bare papyrus makes a strong reader see ink,what readers see,worked,counted twice,"Moved bare patch against untouched, strong outlines (AUC)",.707,"[.627, .814]"
+1.2,Moving bare papyrus makes a strong reader see ink,what readers see,worked,counted twice,"Independent repeat: moved bare patches, then zero-distance and untouched controls",moved .660 / .682 / .748; controls .44 / .37 / .38,
+1.3,A learned painter that fills letters in papyrus,learned painter,did not work,counted once,"Ink strength at a new spot, share of real, version 4.1","mid .51, strong .39","mid [.12,.76], strong [.06,.68]"
+1.3,A learned painter that fills letters in papyrus,learned painter,did not work,counted once,Texture band power in place after the sampler change (1 = real),.955-1.002,
+1.3,A learned painter that fills letters in papyrus,learned painter,did not work,counted once,Held-out ground of the first check,"812 letters, 54 segments",
+1.4,Delta painting: add only the change ink makes,learned painter,worked in part,counted once,"Detector accuracy, delta painting against the same with no ink, and the old plain painting",delta .540 / .570; no ink .575 / .585; old .902 / .761,
+1.4,Delta painting: add only the change ink makes,learned painter,worked in part,counted once,Depth-shape distance of the second model (limit .63),.88,"[.71, 1.09]"
+1.4,Delta painting: add only the change ink makes,learned painter,worked in part,counted once,"Painted ink level (90th percentile) on 0139 / 0814, painter 0 and painter 1","p0 1.93 / 2.33, p1 1.10 / 1.06",
+1.5,Does painted ink help when real ink is scarce,teaching test,not shown,counted once,Painted minus quarter of real ink (AUC),+.016,"[-.016, +.043]"
+1.5,Does painted ink help when real ink is scarce,teaching test,not shown,counted once,Chance that a true gain of 2 points prints the same verdict,55-59 %,
+1.5,Does painted ink help when real ink is scarce,teaching test,not shown,counted once,Power at a true gain of 3 and 5 points (simulated),~35 % and ~90 %,
+1.6,"Readers learned the letter's place, not its ink",teaching test,test was faulty,counted once,AUC of position alone on painted and real crops (0.5 = guessing),".84 / .80 painted, .73 / .72 real",
+1.6,"Readers learned the letter's place, not its ink",teaching test,test was faulty,counted once,Position alone with the new cutter,.50-.53,
+1.6,"Readers learned the letter's place, not its ink",teaching test,test was faulty,counted once,"Gain on held-out paint, strongest arm of the new gate (AUC, bar .05)",+.043,"[+.030, +.056]"
+1.7,"Paint-trained readers find real ink, slightly",teaching test,worked in part,counted once,Preference for the real letter patch over a bare patch (0 = guessing),+.051,"[+.019, +.083]"
+1.7,"Paint-trained readers find real ink, slightly",teaching test,worked in part,counted once,"Same, against bare papyrus right beside the letter",+.021,"[+.005, +.037]"
+1.7,"Paint-trained readers find real ink, slightly",teaching test,worked in part,counted once,"Strong letters only, which point the other way",-.086 (16 letters),"[-.257, +.085]"
+1.7,"Paint-trained readers find real ink, slightly",teaching test,worked in part,counted once,Gain on letters brighter than the bare patch and on the others,+.122 and -.024,"[+.090, +.154] and [-.056, +.008]"
+1.8,Painted letters added to scarce real ink,teaching test,not shown,counted once,Reader with painted pairs minus reader without (0 = no difference),-0.0005,"[-0.0163, +0.0154]"
+1.8,Painted letters added to scarce real ink,teaching test,not shown,counted once,"The reader without paint on one half, showing the test can see ink",+0.0570,"[+0.0404, +0.0724]"
+1.8,Painted letters added to scarce real ink,teaching test,not shown,counted once,Public scroll no reader trained on (0500P2),+0.0099,"[-0.0197, +0.0396]"
+1.9,Two meters for how real painted ink looks,measuring tool,worked in part,counted once,Logistic meter: real ink against bare papyrus (accuracy),.613,"[.575, .654]"
+1.9,Two meters for how real painted ink looks,measuring tool,worked in part,counted once,Smooth additive paint against real (accuracy),.904,"[.871, .935]"
+1.9,Two meters for how real painted ink looks,measuring tool,worked in part,counted once,Network meter: no paint above the ring floor,+.047,"[−.010, +.107]"
+1.9,Two meters for how real painted ink looks,measuring tool,worked in part,counted once,"Real ink's brightening just outside the labelled outline (log, 0-2 px)",+.060,"[+.020, +.106]"
+1.10,Does papyrus vary more around real letters,what ink does,not shown,counted once,Extra ring pixels in the unmatched control,about 3x,
+1.10,Does papyrus vary more around real letters,what ink does,not shown,counted once,"Real minus bare through the same ring mask, first cell",+.021,"[−.011, +.055]"
+1.10,Does papyrus vary more around real letters,what ink does,not shown,counted once,"Real letters minus today's paint, the one cell with a word",+.074,"[+.012, +.162]"
+1.11,How many faint ink labels are not ink,what readers see,not shown,counted once,"Upper bound on the non-ink share of faint letters, 0814, first half",<= .99,
+1.11,How many faint ink labels are not ink,what readers see,not shown,counted once,CT alone on 0814 faint letters (AUC),.49-.57,
+1.11,How many faint ink labels are not ink,what readers see,not shown,counted once,"Upper bound on 0139, the half with 50 faint letters",<= .81,
+1.12,What real ink changes under and inside strokes,what ink does,not shown,counted once,"Density under the ink, letter minus bare (log mean CT)",+.0168,"[−.0018, +.0367]"
+1.12,What real ink changes under and inside strokes,what ink does,not shown,counted once,"Surface dent or raise, layers",+.18,"[−.05, +.41]"
+1.12,What real ink changes under and inside strokes,what ink does,not shown,counted once,Ring brightness where letters sit,+.0235,"[+.0056, +.0416]"
+1.12,What real ink changes under and inside strokes,what ink does,not shown,counted once,"Ink brightening by layer, letter over bare, layers s+0 to s+4",1.043 to 1.129,
+1.12,What real ink changes under and inside strokes,what ink does,not shown,counted once,Excluded gap sizes (bare-core standard deviations),0.12 to 0.53,
+1.12,What real ink changes under and inside strokes,what ink does,not shown,counted once,"Paint's whole core-mean effect, not excludable",+0.070 (0.11 sd),
+1.13,Guessing a reader's result from short training,measuring tool,worked in part,first look,Rank correlation of short runs with full runs,+0.902,"[+0.61, +0.99]"
+1.13,Guessing a reader's result from short training,measuring tool,worked in part,first look,Wrong drops of better versions,0 of 13,
+1.13,Guessing a reader's result from short training,measuring tool,worked in part,first look,Full-run words matched (a constant guess would match 12 of 15),11 of 15,
+1.13,Guessing a reader's result from short training,measuring tool,worked in part,first look,Cost per version,2.7 min,
+1.14,"Guessing how a reader would do, without training",measuring tool,worked in part,counted once,rank agreement with 12 past 2D trainings,+.925,"[+.66, +1.00]"
+1.14,"Guessing how a reader would do, without training",measuring tool,worked in part,counted once,"PHerc 0814 weak paint, 3D reader: gain read (the prediction was +.007 to +.010)",+.093,"[+.078, +.108]"
+1.14,"Guessing how a reader would do, without training",measuring tool,worked in part,counted once,"PHerc 0139 strong paint, 3D reader: predicted, then read",+.076 / +.051 predicted; +.363 read,"[+.330, +.396]"
+1.14,"Guessing how a reader would do, without training",measuring tool,worked in part,counted once,time for a first answer,about 15-25 min,
+1.15,Painted strokes filled with grain from real ink,mixed ink,"built, never tested",first look,"Fine pattern in stroke core relative to surroundings: real, old paint, grain paint","0.96-1.00, 0.99-1.05, 1.03-1.08",
+1.15,Painted strokes filled with grain from real ink,mixed ink,"built, never tested",first look,Cost per letter against the earlier painter,3.4-4.9x,
+1.15,Painted strokes filled with grain from real ink,mixed ink,"built, never tested",first look,Reader runs,none,
+1.16,Paint tuned until a strong reader likes it,calculated ink,did not work,first look,"Tuned paint and real ink against blank, reader score (AUC)",.94 and .93,
+1.16,Paint tuned until a strong reader likes it,calculated ink,did not work,first look,Texture statistics separating tuned paint from real (AUC),.999,
+1.16,Paint tuned until a strong reader likes it,calculated ink,did not work,first look,"Size of edit needed, grey levels rms",34,
+1.16,Paint tuned until a strong reader likes it,calculated ink,did not work,first look,Four random shams of equal change size against blank (AUC),".58, .41, .63, .67",
+1.17,Two calculated painters never tried on a reader,calculated ink,"built, never tested",first look,"control against bare papyrus, texture test, middle strength (bar .60)",.587,"[.53, .65]"
+1.17,Two calculated painters never tried on a reader,calculated ink,"built, never tested",first look,Warped against real letter outlines (bar .60),.755,
+1.17,Two calculated painters never tried on a reader,calculated ink,"built, never tested",first look,DR2 bug found by a mechanical check: draws that edited the whole crop,9.9 %,
+1.17,Two calculated painters never tried on a reader,calculated ink,"built, never tested",first look,Real-ink reader meant to score the families,failed in all bins,
+2.1,What readers see: moved real letters versus painted,what readers see,test was faulty,counted once,controls of the planned test,all missed,
+2.1,What readers see: moved real letters versus painted,what readers see,test was faulty,counted once,share of the pasted-letter response that a bare-papyrus paste alone gives (after the fact),.77,"[.67, .88]"
+2.1,What readers see: moved real letters versus painted,what readers see,test was faulty,counted once,"pasted real letter minus pasted bare papyrus, reader score",+.0216,"[+.0116, +.0319]"
+2.2,"Painter version FE3 against real ink, by readers",what readers see,worked in part,withdrawn,FE3 response as a share of real (later suspended),0.30,"[0.17, 0.56]"
+2.2,"Painter version FE3 against real ink, by readers",what readers see,worked in part,withdrawn,gain in share from 1.5 times the paint level,+.24,"[+.14, +.48]"
+2.2,"Painter version FE3 against real ink, by readers",what readers see,worked in part,withdrawn,share with the depth window moved deeper,.12,"[.04, .27]"
+2.2,"Painter version FE3 against real ink, by readers",what readers see,worked in part,withdrawn,change in share from re-aiming at the surface under the letter,−.028,"[−.118, +.079]"
+2.3,Which property of real ink do readers use?,what readers see,not shown,counted once,share of the ink response surviving removal of within-letter texture,.13,"[−.56, .70]"
+2.3,Which property of real ink do readers use?,what readers see,not shown,counted once,effect of real edge depth profile at equal dose,−.020,"[−.054, +.008]"
+2.3,Which property of real ink do readers use?,what readers see,not shown,counted once,effect of adding the plateau outside the depth window,−.044,"[−.100, +.001]"
+2.3,Which property of real ink do readers use?,what readers see,not shown,counted once,plateau outside versus the same dose in the core,−.395,"[−.736, −.247]"
+2.4,The real-ink yardstick failed its own placebo,measuring tool,did not work,counted once,score rise from pasting bare papyrus only,+.0734,"[+.0576, +.0910]"
+2.4,The real-ink yardstick failed its own placebo,measuring tool,did not work,counted once,added real difference as a share of real (positive control),.956,"[−.286, 2.839]"
+2.4,The real-ink yardstick failed its own placebo,measuring tool,did not work,counted once,placebo of the in-place reference,+.0016,"[−.0226, +.0255]"
+2.4,The real-ink yardstick failed its own placebo,measuring tool,did not work,counted once,placebo of the soft-edged paste,+.0497,"[+.0346, +.0662]"
+2.5,Does real faint ink change fine papyrus texture?,what ink does,worked in part,counted twice,"texture ratio, letter over bare sites, surface band",1.023,"[0.991, 1.053]"
+2.5,Does real faint ink change fine papyrus texture?,what ink does,worked in part,counted twice,"texture ratio in layers s+1..s+4, fresh letters",1.079,"[1.018, 1.134]"
+2.5,Does real faint ink change fine papyrus texture?,what ink does,worked in part,counted twice,what remains after removing brightness scaling (not planned),+.018,"[−.030, +.060]"
+2.5,Does real faint ink change fine papyrus texture?,what ink does,worked in part,counted twice,strong over faint ink texture ratio,.981,"[.942, 1.021]"
+2.6,Readers: smooth texture and a brightness layer,what readers see,worked in part,counted once,"score change, fine detail damped to half, letter outline",+.049,"[−.010, +.109]"
+2.6,Readers: smooth texture and a brightness layer,what readers see,worked in part,counted once,same change over the whole tile,+.273,"[+.208, +.338]"
+2.6,Readers: smooth texture and a brightness layer,what readers see,worked in part,counted once,smooth brightness layer at real size minus bare,+.0063,"[+.0016, +.0111]"
+2.6,Readers: smooth texture and a brightness layer,what readers see,worked in part,counted once,multiplied minus added layer,−.0011,"[−.0060, +.0038]"
+2.7,Painting real ink's measured brightness and texture profile,calculated ink,worked in part,counted once,MR score rise over bare,+.0050,"[+.0007, +.0093]"
+2.7,Painting real ink's measured brightness and texture profile,calculated ink,worked in part,counted once,MR2 score rise over bare,+.0149,"[-.0035, +.0334]"
+2.7,Painting real ink's measured brightness and texture profile,calculated ink,worked in part,counted once,"classifier accuracy, MR versus unpainted",.615 vs .613,
+2.7,Painting real ink's measured brightness and texture profile,calculated ink,worked in part,counted once,"classifier accuracy, MR2",.570,"[.524, .614]"
+2.8,Does ink that follows surface bumps look realer?,calculated ink,did not work,counted once,relief-following paint minus bare,+.0135,"[+.0034, +.0237]"
+2.8,Does ink that follows surface bumps look realer?,calculated ink,did not work,counted once,relief-following minus flat painter,+.0049,"[-.0050, +.0149]"
+2.8,Does ink that follows surface bumps look realer?,calculated ink,did not work,counted once,effect of sub-layer versus whole-layer rendering,+.0144,"[+.0021, +.0267]"
+2.8,Does ink that follows surface bumps look realer?,calculated ink,did not work,counted once,relief-following minus the same ink flat,-.0088,"[-.0159, -.0016]"
+2.9,Basic checks of painted training letters against real,measuring tool,worked,counted once,"label area, painted versus real letters, pixels",3 834 vs 1 381,"real [1 152, 1 628]"
+2.9,Basic checks of painted training letters against real,measuring tool,worked,counted once,share of the letter label kept,.66,
+2.9,Basic checks of painted training letters against real,measuring tool,worked,counted once,real letters with other ink within 24 px,.44 (198 / 449),
+2.9,Basic checks of painted training letters against real,measuring tool,worked,counted once,painted views with real ink within 24 px,.077,
+2.10,A difference table for painter version FE3,measuring tool,worked in part,first look,"gating rows matching, both seeds",20 of 20,
+2.10,A difference table for painter version FE3,measuring tool,worked in part,first look,"crop contrast, painted versus real",.573 / .576 vs .598,"[.584, .611]"
+2.10,A difference table for painter version FE3,measuring tool,worked in part,first look,"real ink, brightness in the core, spread",.035 to .132,
+2.11,Where real faint ink sits in depth,what ink does,not shown,counted once,peak of the depth profile on the chosen surface estimate,.098,"[.060, .148]"
+2.11,Where real faint ink sits in depth,what ink does,not shown,counted once,"plateau sum, real letter minus bare",+.137,"[−.055, +.328]"
+2.11,Where real faint ink sits in depth,what ink does,not shown,counted once,"gain from the best label shift, grey levels",+.93,"[−1.05, +3.22]"
+2.11,Where real faint ink sits in depth,what ink does,not shown,counted once,"spread of one surface estimate against each letter's own peak, layers",4.89,
+2.12,Is real faint ink smoother than its brightness?,what ink does,worked in part,counted once,"fine relative detail, letter core against ring",−.094,"[−.140, −.053]"
+2.12,Is real faint ink smoother than its brightness?,what ink does,worked in part,counted once,same on bare papyrus (placebo),−.034,"[−.074, +.014]"
+2.12,Is real faint ink smoother than its brightness?,what ink does,worked in part,counted once,"letter minus placebo, fine detail",−.066,"[−.131, −.010]"
+2.13,Can paint settings carry to unseen papyrus?,calculated ink,did not work,counted once,rules failing,3 of 3,
+2.13,Can paint settings carry to unseen papyrus?,calculated ink,did not work,counted once,"movement of the depth profile between halves, layers",±1-2,
+2.13,Can paint settings carry to unseen papyrus?,calculated ink,did not work,counted once,"usable faint letters and places from Paris 4 hand labels, per half",0 / 0 and 1 / 1,
+2.14,Our real-ink depth targets were inflated by selection,measuring tool,worked,first look,"unused bare site under the old recipe, first half",+.052,"[.030, .075]"
+2.14,Our real-ink depth targets were inflated by selection,measuring tool,worked,first look,"ink row, old recipe, first half",+.080,"[.057, .103]"
+2.14,Our real-ink depth targets were inflated by selection,measuring tool,worked,first look,"ink row, new recipe, first half",+.040,"[.018, .062]"
+2.14,Our real-ink depth targets were inflated by selection,measuring tool,worked,first look,new recipe control on the second half,"FAIL (+.016, +.017)",bar .014
+2.15,A test bench for whether painted ink teaches,teaching test,worked,counted twice,"own readers, stronger paint, gain on unseen places",+.1478,"[+.1020, +.1935]"
+2.15,A test bench for whether painted ink teaches,teaching test,worked,counted twice,"own readers, weaker paint",+.0035,"[+.0014, +.0103] (earlier range)"
+2.15,A test bench for whether painted ink teaches,teaching test,worked,counted twice,shuffled-paint control,+.0039,
+2.15,A test bench for whether painted ink teaches,teaching test,worked,counted twice,3D re-score of earlier readers,+0.093,"[+0.078, +0.108]"
+3.1,Painted letters teach a reader a little,teaching test,worked in part,counted once,"gain from paint, faint marks",+.0356,"[+.0158, +.0554]"
+3.1,Painted letters teach a reader a little,teaching test,worked in part,counted once,"gain on the other half, which was used to choose",+.0463,"[+.0182, +.0744]"
+3.1,Painted letters teach a reader a little,teaching test,worked in part,counted once,"the second half-result for another paint (four times), same test",+.043,"[.019, .067]"
+3.2,Real letters teach far more than paint,teaching test,worked,counted once,gain from real letters,+.1445,"[+.1280, +.1613]"
+3.2,Real letters teach far more than paint,teaching test,worked,counted once,real letters minus four-fold paint,+.100,"[.075, .125]"
+3.3,"More paint helps, then stops",teaching test,worked in part,counted once,"gain per doubling of paint, 1x to 4x",+.022,"97.5 % [.009, .036]"
+3.3,"More paint helps, then stops",teaching test,worked in part,counted once,8x minus 4x,-.024,"[-.045, -.002]"
+3.3,"More paint helps, then stops",teaching test,worked in part,counted once,"real letters' share of a batch at 1x, 4x, 8x","50 %, 25 %, 15 %",
+3.3,"More paint helps, then stops",teaching test,worked in part,counted once,"painted letters on clear letters: none, 1x, 4x, 8x, real letters","no Paris 4 letters .544, 1x .531, 4x .590, 8x .581, real .973","4x [.519, .648]"
+3.4,Paint on top of 40 real letters,teaching test,not shown,counted once,paint added to 40 real letters,+.0061,"[-.0156, +.0278]"
+3.4,Paint on top of 40 real letters,teaching test,not shown,counted once,tuned paint added,-.0117,"[-.0249, +.0014]"
+3.5,Ink pooled in fibre gaps teaches less,teaching test,did not work,first look,"clear letters, fibre-gap paint minus standard paint",-.0562,"[-.1037, -.0087]"
+3.5,Ink pooled in fibre gaps teaches less,teaching test,did not work,first look,faint marks,-.0116,"[-.0344, +.0112]"
+3.5,Ink pooled in fibre gaps teaches less,teaching test,did not work,first look,"papyrus fine contrast left under the ink, against bare","r4fibre .80, standard 1.07",
+3.6,Painted neighbour ink around each letter,teaching test,not shown,counted once,"ring of ink, unchanged painter",0.089,"[0.077, 0.102]"
+3.6,Painted neighbour ink around each letter,teaching test,not shown,counted once,ring of ink reached with typical-letter neighbours,0.320,"[0.304, 0.337]"
+3.6,Painted neighbour ink around each letter,teaching test,not shown,counted once,training effect of more ink nearby,-.007 and -.027,"[-.035, .021] and [-.055, .002], 97.5 %"
+3.6,Painted neighbour ink around each letter,teaching test,not shown,counted once,same test as listed in the history table,-.0268 and -.0071,"[-.0554, +.0018] and [-.0354, +.0212]"
+3.7,Tuning how bright each painted letter is,calculated ink,not shown,counted once,lower strength quartile of the outline variant against reference,-7.5 %,limit 5 %
+3.7,Tuning how bright each painted letter is,calculated ink,not shown,counted once,"tuned minus untuned paint, teaching",+.015,"97.5 % [-.003, .033]"
+3.7,Tuning how bright each painted letter is,calculated ink,not shown,counted once,switched-off dial gives identical batches,"200 batches, every slot",
+3.8,A Paris 4 test bench for painted ink,measuring tool,worked,counted once,faint test places and letters,"323 places, 3,184 letters",
+3.8,A Paris 4 test bench for painted ink,measuring tool,worked,counted once,places mostly outside hand labels,296 of 323,
+3.8,A Paris 4 test bench for painted ink,measuring tool,worked,counted once,pieces of papyrus the scored places lie in,79 places in 8 pieces,
+3.9,Painted letter outlines repeat far too often,what ink does,worked,counted once,"share of letters with a near-copy, painted against real",0.49 against 0.053 and 0.060,"painted [0.44, 0.55]"
+3.9,Painted letter outlines repeat far too often,what ink does,worked,counted once,distinct outlines among 400,297,"[285, 310]"
+3.9,Painted letter outlines repeat far too often,what ink does,worked,counted once,donor outlines re-used by every run,769,
+3.10,A more varied painter taught no better,teaching test,not shown,counted once,"teaching difference, varied against standard paint",-.004 and -.004,"[-.028, .021] and [-.019, .011]"
+3.10,A more varied painter taught no better,teaching test,not shown,counted once,near-copy and neighbour distance state of the frozen setting,NN median MATERIAL,
+3.11,"New painter dials: warp, depth, strength, texture",calculated ink,did not work,first look,"median nearest-neighbour shape distance, old to new, half A",0.1775 to 0.1620,real .159
+3.11,"New painter dials: warp, depth, strength, texture",calculated ink,did not work,first look,outline-only version verdict,"passes side A, fails side B",
+3.11,"New painter dials: warp, depth, strength, texture",calculated ink,did not work,first look,combined version verdict,rule not met,
+3.12,Can a classifier tell painted from real ink?,measuring tool,worked,first look,"AUC, painted against real, hand-made features",0.674,"[0.653, 0.692]"
+3.12,Can a classifier tell painted from real ink?,measuring tool,worked,first look,AUC from shape and size features only,0.676,
+3.12,Can a classifier tell painted from real ink?,measuring tool,worked,first look,AUC for the later combined painter,0.791,
+3.13,What the scanner does to thin ink,what ink does,not shown,withdrawn,"net gain of the reconstruction chain, assumed blur",up to 3.7x,
+3.13,What the scanner does to thin ink,what ink does,not shown,withdrawn,"half-amplitude period of phase retrieval, 0211-type scan",203 µm,
+3.13,What the scanner does to thin ink,what ink does,not shown,withdrawn,state of the real rows compared against,withdrawn,
+3.14,Clear real ink has finer grain than paint,what ink does,worked in part,first look,extra fine detail in clear real ink,+17 %,"[14, 20]"
+3.14,Clear real ink has finer grain than paint,what ink does,worked in part,first look,patches and places measured,"1,206 patches at 166 places",
+3.14,Clear real ink has finer grain than paint,what ink does,worked in part,first look,fast frozen-feature screen against known training orders,18 of 28 wrong,
+3.15,A quick screen for paints ranked backwards,measuring tool,did not work,counted once,known orders it got wrong,18 of 28,
+3.15,A quick screen for paints ranked backwards,measuring tool,did not work,counted once,"spread between paints, screen against full test",.0015 against .042,
+3.16,Painter versions that change one thing,calculated ink,not shown,first look,changes filed for round 4,six candidates,
+3.17,Whole pages of letters with the look of clear ink,calculated ink,not shown,first look,"near-copy share: reference, fitted-look version, real","97 / 99 %, 16 / 18 %, 3 / 4 %",
+3.17,Whole pages of letters with the look of clear ink,calculated ink,not shown,first look,share of page ink the size check cannot see,0.76 and 0.80 by half,
+3.17,Whole pages of letters with the look of clear ink,calculated ink,not shown,first look,state at handover,nothing trained or scored by the lab,
+3.18,Brightness targets for painting on PHerc 0211,calculated ink,"built, never tested",first look,windows and independent places for candidate A,"17 windows, 5 places",
+3.18,Brightness targets for painting on PHerc 0211,calculated ink,"built, never tested",first look,direction check,+21.1,"[+11.6, +35.8]"
+3.19,The same paint test with the halves exchanged,measuring tool,"built, never tested",first look,what an identity pass means,200 batches and 200 losses byte-equal,
+3.19,The same paint test with the halves exchanged,measuring tool,"built, never tested",first look,training windows in the mirrored kit,178 windows,
+3.19,The same paint test with the halves exchanged,measuring tool,"built, never tested",first look,"letters in the mirrored read, and their places","1,642 kept on 162 places",
+3.19,The same paint test with the halves exchanged,measuring tool,"built, never tested",first look,painted share of the ink in the mirrored paint arms (original: 8.42 %),8.57 %,
+3.20,Measuring faint ink strength without any labels,measuring tool,not shown,counted twice,"reference value, all faint letters, half B",0.0836,"95 % [0.0620, 0.1050]"
+3.20,Measuring faint ink strength without any labels,measuring tool,not shown,counted twice,"reference value, all faint letters, half A",0.0853,"95 % [0.0631, 0.1082]"
+3.20,Measuring faint ink strength without any labels,measuring tool,not shown,counted twice,label-free statistics estimate on half B,0.1323,
+3.20,Measuring faint ink strength without any labels,measuring tool,not shown,counted twice,share of papyrus the reader marked as ink (the two halves),77.2 % and 77.0 %,limit 50 %
+3.20,Measuring faint ink strength without any labels,measuring tool,not shown,counted twice,"a 40-letter sample on 3 places against all letters, half B",0.1319,
+3.21,Thirty thousand made-up Greek stroke pieces,calculated ink,"built, never tested",counted once,"near twins among real pieces, half A: ours against real",7.2 % against 10.9 %,"difference -3.7 points [-5.5, -1.9]"
+3.21,Thirty thousand made-up Greek stroke pieces,calculated ink,"built, never tested",counted once,"near twins among real pieces, half B: ours against real",6.7 % against 12.5 %,"difference -5.9 [-8.6, -3.3]"
+3.21,Thirty thousand made-up Greek stroke pieces,calculated ink,"built, never tested",counted once,near twins inside our own pieces as the sample grows,"about 25 % inside 8,000",
+3.21,Thirty thousand made-up Greek stroke pieces,calculated ink,"built, never tested",counted once,round pieces with a near twin: smoother version against real,73 % against 18 %,
+3.22,Paint with the look of clear ink taught better,teaching test,worked,counted once,"gain on the 379 clear letters, counted afterwards",+.087,"[+.058, +.117]; halves +.105 / +.070"
+3.22,Paint with the look of clear ink taught better,teaching test,worked,counted twice,gain of the measured look over the older paint,+.0855,"96 % [+.0513, +.1197]; halves +.0940 / +.0771"
+3.22,Paint with the look of clear ink taught better,teaching test,worked,counted twice,"drawn pages with the old look, minus older paint",+.0072,"96 % [-.0179, +.0324]"
+3.22,Paint with the look of clear ink taught better,teaching test,worked,counted twice,"bare papyrus called ink, side A: older paint",0.373,
+3.22,Paint with the look of clear ink taught better,teaching test,worked,counted twice,"bare papyrus called ink, side A: measured look",0.207,"difference -0.166 [-0.213, -0.119]"
+3.22,Paint with the look of clear ink taught better,teaching test,worked,counted twice,"bare papyrus called ink, measured look against older paint, both sides",.207 against .373; .220 against .351,
+3.22,Paint with the look of clear ink taught better,teaching test,worked,counted twice,look from PHerc 0139 minus drawn pages with the old look,-.0160,"95 % [-.0315, -.0004]"
+3.22,Paint with the look of clear ink taught better,teaching test,worked,counted once,"bare papyrus of a painted window called 'no ink', 379 letters",-.037,"[-.060, -.013]"
+4.1,Paint matching real ink's averages is not seen,calculated ink,did not work,counted once,score of real letters,+.468,"[.441, .495]"
+4.1,Paint matching real ink's averages is not seen,calculated ink,did not work,counted once,score of version 9,+.008,"[.003, .013]"
+4.1,Paint matching real ink's averages is not seen,calculated ink,did not work,counted once,"misfit over all properties, side A (chance alone 1)",1.89,
+4.1,Paint matching real ink's averages is not seen,calculated ink,did not work,counted once,"argus3 on version 9, share of a real letter",11 %,"[9, 14]"
+4.2,"Real ink cut into blocks, laid on new shapes",mixed ink,worked in part,counted once,"32 px blocks over the bare twin, share of real letters",92 %,"[81, 104]"
+4.2,"Real ink cut into blocks, laid on new shapes",mixed ink,worked in part,counted once,bare 8 px twin scoring by itself,+.315,
+4.2,"Real ink cut into blocks, laid on new shapes",mixed ink,worked in part,counted once,0139's ink in the second read,"+.176, share 41 %","[.145, .207], [33, 51]"
+4.3,First learned painter: its ink is not seen,learned painter,did not work,counted once,score of real letters,.259,(.224 to .297)
+4.3,First learned painter: its ink is not seen,learned painter,did not work,counted once,score of the learned paint,-.006,(-.024 to .010)
+4.3,First learned painter: its ink is not seen,learned painter,did not work,counted once,"whole real patch pasted on bare paper, share of real",66 %,54 to 78
+4.4,A missing control; faint marks ignore the lines,measuring tool,test was faulty,counted once,"bare fine part, share of the letter's own",70 %,54 to 88
+4.4,A missing control; faint marks ignore the lines,measuring tool,test was faulty,counted once,"clear pieces, density in gaps over lines",.07,.04 to .12
+4.4,A missing control; faint marks ignore the lines,measuring tool,test was faulty,counted once,"faint pieces, density in gaps over lines",.74,.54 to .98
+4.5,"A stream of new painted strokes, not proven seen",calculated ink,"built, never tested",first look,pairs in which paint is told from real ink,"70 %, 66 %",
+4.5,"A stream of new painted strokes, not proven seen",calculated ink,"built, never tested",first look,painted letters that resemble another letter,"77 % (A), 71 % (B); real 1 % and 4.5 %",
+4.6,A network that rebuilds a stroke as ink,learned painter,did not work,counted once,"painted ink minus its bare twin, share of a real letter",5 %,"[4, 6]"
+4.6,A network that rebuilds a stroke as ink,learned painter,did not work,counted once,painter's bare papyrus minus untouched papyrus,79 %,"[69, 91]"
+4.6,A network that rebuilds a stroke as ink,learned painter,did not work,counted once,own test: real letter ranked above bare spot by the ink switch (guessing .5),.661,"[.618, .711]"
+4.6,A network that rebuilds a stroke as ink,learned painter,did not work,counted once,"shuffled bare papyrus, share of a real letter",100 %,"[88, 114]"
+4.7,Real 0139 strokes moved onto 0211 papyrus,mixed ink,"built, never tested",first look,"pairs, strokes and different marks in the second folder","750 pairs, 851 strokes, 518 marks",
+4.7,Real 0139 strokes moved onto 0211 papyrus,mixed ink,"built, never tested",first look,"grey added over the bare twin, layers 4 to 7",+4.6,"[+2.6, +6.6]"
+4.7,Real 0139 strokes moved onto 0211 papyrus,mixed ink,"built, never tested",first look,pairs whose twin came partly from unlabelled area,97 of 750 (12.9 %),
+4.8,What painted ink must have for small readers,what readers see,worked in part,counted once,"32 px pieces of other letters' ink, share of own ink moved",94 %,"[83, 107]"
+4.8,What painted ink must have for small readers,what readers see,worked in part,counted once,"fixed list of 10, 30, 100, 300 patches of 8 px","1, 5, 22, 77 %",
+4.8,What painted ink must have for small readers,what readers see,worked in part,counted once,host given ink's strengths and short links,9 %,"[3, 15]"
+4.9,Real ink's finest detail differs between scrolls,what ink does,worked,counted twice,"fine detail added, Paris 4 against 0139, layers 8-12 (log ratio)",+.156 and +.002,"[.131, .184] and [-.072, .076]"
+4.9,Real ink's finest detail differs between scrolls,what ink does,worked,counted twice,"brightest layer, greys over bare papyrus, Paris 4 and PHerc 0139",+3.5 and +8.4,
+4.9,Real ink's finest detail differs between scrolls,what ink does,worked,counted twice,judge picks real ink over version 9,65 % of pairs,"[59, 71]"
+4.10,What ink does to papyrus in finer scans,what ink does,worked in part,first look,likeness of predicted and real coarse scan (1 = same),".979, .988, .987",
+4.10,What ink does to papyrus in finer scans,what ink does,worked in part,first look,"ink less bare on the written face, 5 um below the surface, grey",+4.2,+-1.0
+4.10,What ink does to papyrus in finer scans,what ink does,worked in part,first look,share of the fibre pattern hidden in the outer 10 um,about 25 %,
+4.10,What ink does to papyrus in finer scans,what ink does,worked in part,first look,"smooth windows, inked against bare",17 % against 7 %,
+4.11,Calculated ink as a teacher for readers,teaching test,worked in part,counted once,"first 0139 test: net on 42 numbers, linear rule, picture net","108 %, 96 %, 62 %","[103, 113], [92, 100], [50, 79]"
+4.11,Calculated ink as a teacher for readers,teaching test,worked in part,counted once,"0009B and 0841, linear rule","82 %, 72 %",
+4.11,Calculated ink as a teacher for readers,teaching test,worked in part,counted once,"Paris 4, two tries",53 % and 42 %,
+4.11,Calculated ink as a teacher for readers,teaching test,worked in part,counted once,control: film without the scanner model or without phase contrast,"98 %, 94 %",
+4.11,Calculated ink as a teacher for readers,teaching test,worked in part,counted once,"reading 0139: plain strong net, rule of calculated ink, rule of real letters (.50 guessing)",".922, .900, .908",
+4.12,How a strong reader answers calculated ink,what readers see,worked in part,counted twice,"calculated plate ink, share of answer to real ink",.44,"[.28, .61]"
+4.12,How a strong reader answers calculated ink,what readers see,worked in part,counted twice,real skin laid on strange bare papyrus,.51,"[.31, .78]"
+4.12,How a strong reader answers calculated ink,what readers see,worked in part,counted twice,wholly even skin without ink,.84,
+4.12,How a strong reader answers calculated ink,what readers see,worked in part,counted twice,blank pieces with a false ink spot,45 of 397,
+4.13,"What readers see in real ink, and false ink",what readers see,worked in part,counted twice,"another letter's ink, small readers and argus3","100 %, 94 %",
+4.13,"What readers see in real ink, and false ink",what readers see,worked in part,counted twice,bare papyrus shuffled in 8 px blocks,90 %,"[73, 109]"
+4.13,"What readers see in real ink, and false ink",what readers see,worked in part,counted twice,"drawn dark lines 20, 10, 5 grey deep","95, 53, 4 %",
+4.13,"What readers see in real ink, and false ink",what readers see,worked in part,counted twice,all layers reversed,7 %,"[-3, 16]"
+4.14,Public ink labels lie beside the ink,measuring tool,worked,counted twice,"label offset on 0139, px","8.69 down, 8.83 right",
+4.14,Public ink labels lie beside the ink,measuring tool,worked,counted twice,predicted offset from the cause,8.79 px,
+4.14,Public ink labels lie beside the ink,measuring tool,worked,counted twice,"clear letters, brightness layers 4-7, before and after",+8.1 and +8.8 grey,"[5.1, 11.2] and [5.7, 12.0]"
+4.15,Does ink loosen the surface from its fibres?,what ink does,worked in part,counted once,"fibre-following under ink, relative to bare (first measure)",.74,"[.68, .80]"
+4.15,Does ink loosen the surface from its fibres?,what ink does,worked in part,counted once,"network answer to a seam without ink, and to real ink (log odds)",+1.80 and +1.86,
+4.15,Does ink loosen the surface from its fibres?,what ink does,worked in part,counted once,single strokes looser than bare,62 of 100 pairs,
+4.16,Damaged bare papyrus passes for ink,what readers see,"built, never tested",counted once,"argus3 on shuffled squares and brightness steps, share of a real letter","107 %, 102 %",
+4.16,Damaged bare papyrus passes for ink,what readers see,"built, never tested",counted once,training crops made,"4,200",
+4.17,What a strong reader hears in real ink,what readers see,worked in part,counted twice,share of real ink's answer from its whole columns moved to bare papyrus,.77,"99 % [.55, .99]; a bare piece moved the same way -.09 [-.23, .00]"
+4.17,What a strong reader hears in real ink,what readers see,worked in part,counted twice,"share from mean grey, height, looseness and depth links given as numbers",.07 to .10,
+4.17,What a strong reader hears in real ink,what readers see,worked in part,counted twice,"levelled bare papyrus, change in log odds (two sets of places)",+2.92 / +3.14,real ink: +1.42 / +1.63
+4.17,What a strong reader hears in real ink,what readers see,worked in part,counted twice,how closely the surface follows its fibres under real ink on 0139,.68,"[.56, .80]"
+4.17,What a strong reader hears in real ink,what readers see,worked in part,counted twice,"the same measure on PHerc 0009B, 49 strokes (not on the same scale as 0139)",.19,"[-.04, .41]"
+5.1,Does moved real ink teach a small reader?,teaching test,worked in part,counted twice,pairs won on 0211-like papyrus after training with moved ink,.622,"[.559, .680]"
+5.1,Does moved real ink teach a small reader?,teaching test,worked in part,counted twice,the same before training,.550,"[.500, .597]"
+5.1,Does moved real ink teach a small reader?,teaching test,worked in part,counted twice,gain over the start reader,+.072,"[+.031, +.114]"
+5.1,Does moved real ink teach a small reader?,teaching test,worked in part,counted twice,gain against the second bare twin (looked at after the result),+.041,"[-.037, +.125]"
+5.2,Does a coarser scan hide the ink's fine detail?,what ink does,not shown,counted twice,"fine detail of 0139 letters in the fine scan, layers 8-12",+.008,"[-.090, +.104]"
+5.2,Does a coarser scan hide the ink's fine detail?,what ink does,not shown,counted twice,share of Paris 4 fine detail kept through a simulated coarse scan,.88,"[.81, .93]"
+5.2,Does a coarser scan hide the ink's fine detail?,what ink does,not shown,counted twice,share kept if the unexplained fine power is all noise (second look),.59,"[.56, .63]"
+5.3,Would ink stand out better on PHerc 0211's papyrus?,measuring tool,test was faulty,counted twice,"chance spread of bare spots on 0139, layers 5-7, grey",11.14,"[10.16, 12.23]"
+5.3,Would ink stand out better on PHerc 0211's papyrus?,measuring tool,test was faulty,counted twice,the same on 0211,5.45,"[4.79, 5.86]"
+5.3,Would ink stand out better on PHerc 0211's papyrus?,measuring tool,test was faulty,counted twice,"0139 after lining up its sheet, share of sheet contrast",.165,"[.151, .181]"
+5.4,Where do readers see ink in 0139 letters?,what readers see,not shown,counted once,"real letter minus nearby bare, rank",+.100,"[+.051, +.158]"
+5.4,Where do readers see ink in 0139 letters?,what readers see,not shown,counted once,bare twin of the moved letter minus nearby bare,+.025,"[-.023, +.076]"
+5.5,Joining new letters out of real ink pieces,mixed ink,worked in part,counted twice,new letter as share of a moved real letter,91 %,"[81, 102]"
+5.5,Joining new letters out of real ink pieces,mixed ink,worked in part,counted twice,its ink-free twin over bare papyrus,8 %,"[0, 16]"
+5.5,Joining new letters out of real ink pieces,mixed ink,worked in part,counted twice,ink-free twin when pieces butt with hard seams,54 %,"[48, 61]"
+5.5,Joining new letters out of real ink pieces,mixed ink,worked in part,counted twice,ink-free twin with smaller pieces,23 %,"[15, 31]"
+5.6,A maker that lays real letters during training,mixed ink,"built, never tested",first look,time to make one pair on one core,46 ms,
+5.6,A maker that lays real letters during training,mixed ink,"built, never tested",first look,"different marks laid of 1,370 (versions 1 and 2)","1,084 and 1,198",
+5.6,A maker that lays real letters during training,mixed ink,"built, never tested",first look,"laid ink minus twin by depth, version 2, grey",+2.4 +4.9 +6.1 +1.3 -.4,
+5.7,"Whole real letters moved, with bare twins, as food",mixed ink,"built, never tested",first look,pairs and marks in the first Paris 4 folder,"850 pairs, 1,133 marks",
+5.7,"Whole real letters moved, with bare twins, as food",mixed ink,"built, never tested",first look,"share of ""bare"" 0139 papyrus that had never been read",32 %,
+5.7,"Whole real letters moved, with bare twins, as food",mixed ink,"built, never tested",first look,named ink pieces against different ones,535 and 488,
+5.8,Dressing another scroll's strokes to fit a new one,mixed ink,did not work,counted once,"detector, dressed against real, first try",.859,"[.821, .893]"
+5.8,Dressing another scroll's strokes to fit a new one,mixed ink,did not work,counted once,the same on the ink-free twins,.859,
+5.8,Dressing another scroll's strokes to fit a new one,mixed ink,did not work,counted once,"brightness of real strokes over their twins, layers 3 to 9, grey steps",5 to 7,
+5.8,Dressing another scroll's strokes to fit a new one,mixed ink,did not work,counted once,"development count for the judged version, ink and twin",.96 and .94,
+5.9,Do moved and quilted strokes pass as ink?,what readers see,worked in part,counted once,answer to a moved stroke relative to in place,1.03,"[1.01, 1.05]"
+5.9,Do moved and quilted strokes pass as ink?,what readers see,worked in part,counted once,quilted strokes told from moved real ones,.63,"[.58, .68]"
+5.9,Do moved and quilted strokes pass as ink?,what readers see,worked in part,counted once,the same with patches matched in grain and depth,.74,"[.68, .79]"
+5.10,Does made ink teach the winner's net?,teaching test,not shown,counted twice,gain from 200 more real strokes,+.010,"[+.002, +.021]"
+5.10,Does made ink teach the winner's net?,teaching test,not shown,counted twice,gain from painted and dressed strokes,-.007,"[-.018, +.004]"
+5.10,Does made ink teach the winner's net?,teaching test,not shown,counted twice,"gain from calculated strokes, 99 %",+.003,"[-.011, +.019]"
+5.10,Does made ink teach the winner's net?,teaching test,not shown,counted twice,"first count: gain from real strokes, which showed the ruler was blind",-.000,"[-.007, +.003]"
+5.11,Thin film and smooth spots teach a rule,teaching test,worked in part,counted twice,"gain from 200 real strokes, 99 %",+.022,"[.010, .034]"
+5.11,Thin film and smooth spots teach a rule,teaching test,worked in part,counted twice,"gain from 150 film-and-loosening strokes, 99 %",+.022,"[.003, .042]"
+5.11,Thin film and smooth spots teach a rule,teaching test,worked in part,counted twice,"gain from 150 smooth spots, 99 %",+.033,"[.011, .055]"
+5.11,Thin film and smooth spots teach a rule,teaching test,worked in part,counted twice,"gain from a seam without ink, 99 %",-.016,"[-.044, +.013]"
+5.12,A large lesson with made ink on unseen rolls,teaching test,worked in part,counted once,"made ink above its twin on kept windows, end",.7648,
+5.12,A large lesson with made ink on unseen rolls,teaching test,worked in part,counted once,the same at the start,.6054,
+5.12,A large lesson with made ink on unseen rolls,teaching test,worked in part,counted once,"middle answer on untouched papyrus, start",.198,
+5.12,A large lesson with made ink on unseen rolls,teaching test,worked in part,counted once,gain within windows,+.084,"[+.046, +.122]"
+5.13,The tool in mixed-ink/: does a good reader see laid ink?,what readers see,worked in part,counted twice,the same ink in its own place,.892,
+5.13,The tool in mixed-ink/: does a good reader see laid ink?,what readers see,worked in part,counted twice,"ink we laid, and the real strokes whose outlines we used, 105 places",.900 and .824,
+5.13,The tool in mixed-ink/: does a good reader see laid ink?,what readers see,worked in part,counted twice,bare papyrus laid the same way,.56,
+5.13,The tool in mixed-ink/: does a good reader see laid ink?,what readers see,worked in part,counted twice,"simple programs, laid strokes against real ones",".77, .69, .62",
+5.14,First look: do rebuilt strokes teach a small reader?,teaching test,worked in part,counted twice,"taught on 150 real strokes, start 1",.703,
+5.14,First look: do rebuilt strokes teach a small reader?,teaching test,worked in part,counted twice,"taught on new strokes built from those 150, one start",.693,
+5.14,First look: do rebuilt strokes teach a small reader?,teaching test,worked in part,counted twice,"built minus real, 95 % by windows",-.012,"[-.027, +.004]"
+5.14,First look: do rebuilt strokes teach a small reader?,teaching test,worked in part,counted twice,best plain grey without a lesson,.547,
+5.15,For comparison: 64 times more real letters,teaching test,worked in part,counted twice,reader with 238 letters,.641,
+5.15,For comparison: 64 times more real letters,teaching test,worked in part,counted twice,"with about 15,000 more Paris 4 letters",.672,
+5.15,For comparison: 64 times more real letters,teaching test,worked in part,counted twice,gain,+.032,"[+.010, +.053]"
+5.16,For comparison: straight labels and a bigger reader,teaching test,worked in part,counted twice,crooked against straight labels on 0814,.683 to .703,"+.020 [+.006, +.034]"
+5.16,For comparison: straight labels and a bigger reader,teaching test,worked in part,counted twice,large reader minus small reader on 0814,-.032,"[-.055, -.009]"
+5.17,A letter finder taught on made-up lessons,teaching test,did not work,counted once,made-up lessons: letter finder against the best simple mark on real maps,.459 against .647,"-.189 [-.294, -.051]"
+5.17,A letter finder taught on made-up lessons,teaching test,did not work,counted once,the same net on made-up maps,.85 against .74,
+5.17,A letter finder taught on made-up lessons,teaching test,did not work,counted once,real marks lying below their surroundings in the reader's map,28 %,
+5.17,A letter finder taught on made-up lessons,teaching test,did not work,counted once,"second version, taught on real maps: gain on held-back pieces",+0.0090 (.02 wanted),
+6.1,Moved real ink that was mostly its own copy,mixed ink,test was faulty,withdrawn,"moved and at home, 106 places",.862 and .862,
+6.1,Moved real ink that was mostly its own copy,mixed ink,test was faulty,withdrawn,share that is a plain copy,82 %,
+6.2,"Cut anew, moved whole or left at home",teaching test,not shown,counted twice,"first try, made strokes against the same at home",.572 against .673,
+6.2,"Cut anew, moved whole or left at home",teaching test,not shown,counted twice,first cut recipe less the same ink at home,-.021,"[-.063, +.004]"
+6.2,"Cut anew, moved whole or left at home",teaching test,not shown,counted twice,second cut recipe less the same ink at home,-.048,"[-.087, +.007]"
+6.2,"Cut anew, moved whole or left at home",teaching test,not shown,counted twice,"mean of three judges: at home, at home and changed, moved whole",.726 .729 .719,
+6.2,"Cut anew, moved whole or left at home",teaching test,not shown,counted twice,moved whole less at home,-.007,"[-.026, +.014] (98.3 %)"
+6.2,"Cut anew, moved whole or left at home",teaching test,not shown,counted twice,"the winner's reader on the last cut recipe, and on the real strokes",.947 and .925,"[.924, .964] for the first"
+6.3,More real ink from more places helped,teaching test,not shown,first look,"three judges, from one place to three",.689 to .764,
+6.4,Mixing two inks wears the pattern away,mixed ink,worked in part,counted twice,sums less the same ink at home,-.026,"[-.048, -.007]"
+6.4,Mixing two inks wears the pattern away,mixed ink,worked in part,counted twice,share of the first stroke's pattern that stays,.80,
+6.5,"What ink changes, measured on 887 real strokes",what ink does,worked,counted once,"brightness of ink over bare papyrus, greys of 255",2 to 5,
+6.5,"What ink changes, measured on 887 real strokes",what ink does,worked,counted once,largest change of the fine pattern in any layer,7 %,
+6.6,Painter 11: noise with the statistics of ink,calculated ink,worked in part,first look,"paint, papyrus painted without ink, real ink",0.685 0.600 0.776,
+6.6,Painter 11: noise with the statistics of ink,calculated ink,worked in part,first look,three times the strength,0.728,
+6.6,Painter 11: noise with the statistics of ink,calculated ink,worked in part,first look,with broad waves,0.871,
+6.7,Painter 12: does a good reader see its ink?,what readers see,did not work,counted twice,real ink of the same windings,0.844,"[0.795, 0.883]"
+6.7,Painter 12: does a good reader see its ink?,what readers see,did not work,counted twice,"painted, ordinary strength",0.562,"[0.504, 0.624]"
+6.7,Painter 12: does a good reader see its ink?,what readers see,did not work,counted twice,"painted, strengths .7 to 3.5",0.611,"[0.547, 0.673]"
+6.8,Painter 12: does calculated ink teach a reader?,teaching test,worked in part,counted twice,90 real strokes,.665,"[.633, .692]"
+6.8,Painter 12: does calculated ink teach a reader?,teaching test,worked in part,counted twice,calculated ink alone,.595,"[.562, .625]"
+6.8,Painter 12: does calculated ink teach a reader?,teaching test,worked in part,counted twice,"half real, half painted",.649,"[.621, .682]"
+6.8,Painter 12: does calculated ink teach a reader?,teaching test,worked in part,counted twice,painted half against the same papyrus unpainted,+.041,"[+.026, +.057]"
+6.8,Painter 12: does calculated ink teach a reader?,teaching test,worked in part,counted twice,"all 887 real strokes, one start",0.669,"[0.640, 0.701]"
+6.9,Is any painted stroke a copy of a real one?,measuring tool,worked,counted twice,"best likeness of painted strokes, middle and highest",0.334 0.450,
+6.9,Is any painted stroke a copy of a real one?,measuring tool,worked,counted twice,"real strokes of other windings, middle and highest",0.341 0.454,
+6.9,Is any painted stroke a copy of a real one?,measuring tool,worked,counted twice,"hidden copies, lowest",0.92,
+6.10,A test of variety that bare papyrus passed too,measuring tool,test was faulty,void,the same windows without ink,.84,

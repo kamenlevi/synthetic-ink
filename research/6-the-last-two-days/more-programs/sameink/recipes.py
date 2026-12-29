@@ -1,0 +1,3 @@
+"""recipes.py: name -> stack; H bare place, X donor, fd donor's face, Rb donor's bare px, m outline, bs px beside the donor's stroke, r lots"""
+import sys; S=sys.modules['same']; import fit as F,seam as SE,numpy as np
+R=dict(cut=lambda H,X,fd,Rb,m,bs,r:F.fit(H,X,fd,Rb,m,bs,cut=True), rawcut=lambda H,X,fd,Rb,m,bs,r:np.clip(np.rint(SE.lay(H,X,fd,Rb,F.allink(*m))[0]),1,255).astype(np.uint8), whole=lambda H,X,fd,Rb,m,bs,r:S.lay(H,X,fd,Rb,F.allink(*m),1.,lev='ring'), fit=lambda H,X,fd,Rb,m,bs,r:F.fit(H,X,fd,Rb,m,bs), alone=lambda H,X,fd,Rb,m,bs,r:F.fit(H,X,fd,Rb,m,bs,context=False), sharp=lambda H,X,fd,Rb,m,bs,r:F.fit(H,X,fd,Rb,m,bs,soft=.9), notex=lambda H,X,fd,Rb,m,bs,r:F.fit(H,X,fd,Rb,m,bs,rounds=2,tex=False))

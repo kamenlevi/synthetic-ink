@@ -1,0 +1,29 @@
+"""
+The whole window is turned by 0 / 90 / 180 / 270 degrees, with and without a mirror flip (8 orientations; exact, no resampling), read, the map turned back, and scored on the same letters against the same blank px (per-letter AUC; per class a mean over places, weight sqrt(letters); classes .45 / .35 / .20, as analyze.py).
+Printed: score per orientation; SWING = highest - lowest orientation, for the mean of the readers, for single readers, and for single places; the swing between SEEDS at one orientation as a yardstick (noise that has nothing to do with rotation); what averaging the 8 maps gains.
+LARGE, fixed now: the mean score of an arm swings by more than .03, or any orientation lies more than .03 below the upright one.
+"""
+import argparse, json, os, sys, time; H = os.path.dirname(os.path.abspath(__file__)); P4 = os.path.dirname(H) if os.path.exists(f'{os.path.dirname(H)}/main4so.py') else H; sys.path[:0] = [H, P4]; import numpy as np, rule59 as U; BIG = .03
+ORI = [(k, f) for f in (0, 1) for k in range(4)]; NAME = [f"{90 * k}{' flipped' if f else ''}" for k, f in ORI]
+turn = lambda a, k, f: (lambda b: b[..., ::-1] if f else b)(np.rot90(a, k, axes=(-2, -1))); back = lambda a, k, f: np.rot90(a[..., ::-1] if f else a, -k, axes=(-2, -1))
+def maps(read, v): return [np.ascontiguousarray(back(read(np.ascontiguousarray(turn(v, k, f))), k, f)) for k, f in ORI]
+def summary(S, g, b):
+    """S (readers, 9 = 8 orientations + mean map, letters) -> numbers"""
+    m = g.max() + 1; N = U.table(np.zeros(len(g)), g, b, m)[1]; W = np.sqrt(N); W = W / np.maximum(W.sum(0), 1e-9) * U.MIX; T = np.array([[U.table(S[r, o], g, b, m)[0] for o in range(S.shape[1])] for r in range(len(S))]); L = (T * W).sum((2, 3)); M = L.mean(0); P = (T * N).sum(3) / np.maximum(N.sum(1), 1); big = N.sum(1) >= 5; pm = P.mean(0)[:8, big]; return dict(per_orientation=dict(zip(NAME, M[:8].round(4).tolist())), mean_map=float(M[8]), gain_of_mean_map=float(M[8] - M[:8].mean()), swing_mean=float(np.ptp(M[:8])), lowest_minus_upright=float(M[:8].min() - M[0]), swing_single_readers=np.ptp(L[:, :8], axis=1).round(4).tolist(), swing_places=dict(median=float(np.median(np.ptp(pm, axis=0))), largest=float(np.ptp(pm, axis=0).max()), places=int(big.sum()), lowest_place_score=float(pm.min())), readers=len(S), large=bool(np.ptp(M[:8]) > BIG or M[:8].min() - M[0] < -BIG)), L
+def main():
+    p = argparse.ArgumentParser(); [p.add_argument(x) for x in ('pack', 'sel', 'weights', 'out')]; p.add_argument('--device', default='cpu'); p.add_argument('--go'); p.add_argument('--arms', default='R,R25'); p.add_argument('--seeds', default='1,2,3'); p.add_argument('--cells', default='0A,0B,1A,1B'); p.add_argument('--threads', type=int, default=4); p.add_argument('--limit', type=int); p.add_argument('--dry', action='store_true'); a = p.parse_args(); assert a.device != 'mps' or (a.go and os.path.exists(a.go)), 'REFUSED: no gpuq grant'
+    import torch, a3data as A, stem3, real3, screen2d as S2; torch.set_num_threads(a.threads); cg5, px, a2, run = A.frozen(); stem3.add(px, a2); stem3.full_precision(); J = json.load(open(a.sel)) if a.dry else real3.sel(a.sel); D = S2.Sel(a.pack, J); TU = A.units(px, D, D.names); W = [n for n in D.names if TU[n]][:a.limit]; ids = {q: i for i, q in enumerate(sorted({D.seg[n] for n in W}))}; g = np.concatenate([np.full(TU[n]['n'], ids[D.seg[n]]) for n in W]); t = np.concatenate([TU[n]['tmed'] for n in W]); b = (t >= 208).astype(int) + (t >= 226); un = lambda u: np.unpackbits(u['blank'])[:1024 * 1024].astype(bool); O = {}; t0 = time.time()
+    for arm in a.arms.split(','):
+        S, who = [], []
+        for c in a.cells.split(','):
+            for s in a.seeds.split(','):
+                net = px.build_net(a2.NETS['HS']); net.load_state_dict(torch.load(f'{a.weights}/a3-main-{c.lower()}/out/weights/A3__{arm}__{c}__s{s}.pt', map_location='cpu')); net = net.to(a.device).eval(); o = [[] for _ in range(9)]
+                for n in W:
+                    q = px.norm_stats(D, [n])[0]; m = maps(lambda v: px.infer(net, v, q, a.device), np.asarray(D.V(n)))
+                    for i, x in enumerate(m + [np.mean(m, 0)]): x = px.smooth(x); o[i].append(px.unit_auc(x, TU[n], np.sort(x.ravel()[un(TU[n])])))
+                S.append([np.concatenate(x) for x in o]); who.append(f'{c} s{s}'); print(f'{arm} {c} s{s}: {time.time() - t0:.0f} s', flush=True)
+        O[arm], L = summary(np.array(S), g, b); k = len(a.seeds.split(',')); O[arm]['yardstick_swing_between_seeds'] = float(np.ptp(L[:, 0].reshape(-1, k), axis=1).mean()) if k > 1 else None; O[arm]['runs'] = dict(zip(who, L.round(4).tolist()))
+    print("ROTATION CHECK of option A's saved readers, 33 selection windows, report-only. AUC, .5 = chance. Training already turns every crop by a random quarter turn and flips half of them (a2.Pool.batch, main4.pool_of).")
+    for arm, q in O.items(): print(f"{arm} ({q['readers']} readers): " + ', '.join(f'{n}: {v:.3f}' for n, v in q['per_orientation'].items())); print(f"   swing of the mean {q['swing_mean']:.3f}, lowest minus upright {q['lowest_minus_upright']:+.3f}: {'LARGE' if q['large'] else 'not large'}; single readers {min(q['swing_single_readers']):.3f} to {max(q['swing_single_readers']):.3f} (between seeds, for comparison: {q['yardstick_swing_between_seeds'] if q['yardstick_swing_between_seeds'] is None else round(q['yardstick_swing_between_seeds'], 3)}); single places: median {q['swing_places']['median']:.3f}, largest {q['swing_places']['largest']:.3f}, lowest score {q['swing_places']['lowest_place_score']:.3f} ({q['swing_places']['places']} places with >= 5 letters); mean of the 8 maps {q['mean_map']:.3f} ({q['gain_of_mean_map']:+.3f})")
+    json.dump(O | dict(code=A.md5f(os.path.abspath(__file__)), device=a.device, dry=a.dry), open(a.out + '.tmp', 'w'), indent=1); os.replace(a.out + '.tmp', a.out)
+if __name__ == '__main__': main()

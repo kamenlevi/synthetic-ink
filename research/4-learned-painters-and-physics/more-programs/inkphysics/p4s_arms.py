@@ -1,0 +1,11 @@
+"""p4s_arms.py K N: PHerc Paris 4, SCAN ONLY (no label file is opened). On the 64 blocks and under the same strokes and lots as p4s_lesson.py: m15 = made ink by the recipe of 15:18 (out/SPEC_STRANGE.json), the main arm; and its RIVALS, which must teach worse: nophys = the same film through a plain blur (.6 px) instead of the scan's own response; rough = no ink at all, papyrus' own fine pattern (waves under about 8 px) 15 % stronger under the stroke. -> big/D2/ARMS_P4_<j>.npz"""
+import sys,os,json,time; sys.path.insert(0,'LABS/inkphysics/code'); import numpy as np,feats as FE,ink,strokes as ST,face2 as F2,pub; import feat4 as F4; from scipy import ndimage as ndi
+H=pub.H; THR=70.; k,n=int(sys.argv[1]),int(sys.argv[2]); par,fc=json.load(open(f'{H}/out/SPEC_STRANGE.json'))['strange']; par={a:tuple(b) if isinstance(b,list) else b for a,b in par.items()}; t=time.time(); g=np.zeros((15,15,15),np.float32); g[7,7,7]=1; BL=ndi.gaussian_filter(g,.6).astype(np.float32); BL/=BL.sum(); KP=ink.kern('p4',7); c=lambda a:a.reshape(64,16,64,16).mean((1,3))
+for j in range(k,64,n):
+    f=f'{H}/big/D2/ARMS_P4_{j}.npz'
+    if os.path.exists(f): continue
+    z=np.load(f'{H}/big/D2/R7_P4_{j}.npz'); s=str(z['seg']); y,x=z['yx']; V=F4.block(F4.Cache(s,130),int(y),int(x))[:,32:-32,32:-32]; m,_=ST.lay(V.min(0)>0,np.random.default_rng([6,j]),want=.08*1024*1024); assert (np.abs(c(m*1.)-z['full'])<1e-6).all(),'other strokes'; o=ndi.gaussian_filter(m.astype(np.float32),1.5); fa=(F2.half(V,THR)[0]+fc['shift']).astype(np.float32); say=lambda W:FE.raw(np.where(V>0,np.clip(W,1,255),0).astype(np.float32))[0].astype(np.float32); w=z['full']>.9; R={}
+    for nm in ('m15','nophys'):
+        ink._K['p4',7]=KP if nm=='m15' else BL; d,M,_=ink.change(V,m,dict(par,thr=THR,K='p4',air=42.),seed=j,f=fa); C=c(np.abs(M)); R['Y_'+nm]=say(V+d); R['M_'+nm]=(C/max(np.median(C[w]),1e-6)).astype(np.float32) if w.any() else C.astype(np.float32); R['d_'+nm]=d[:,m].mean(1).astype(np.float32)
+    ink._K['p4',7]=KP; D=.15*o*(V-ndi.gaussian_filter(V,(0,3,3))); R['Y_rough']=say(V+D); R['M_rough']=np.ones((64,64),np.float32); R['d_rough']=np.abs(D[:,m]).mean(1).astype(np.float32); np.savez(f+'.tmp.npz',**R); os.replace(f+'.tmp.npz',f); print(j,s,f'{time.time()-t:.0f}s',{a:R['d_'+a].round(1).tolist() for a in ('m15','nophys')} if j<2 else '',flush=True)
+print('DONE',k)

@@ -1,0 +1,14 @@
+"""identity_v6.py SIDE: ONE build, painters installed in turn. (a) v6's dv.py = v5's dv.py ae6803b1, bitwise, on SPENT draws k 100000-100029, with v4's dials and with Ct 1: every array of the logged pair, painted pixels (ua, ub) included. (b) Ct 1 + Nb 2 runs: letters painted, pairs, strength fields finite; counts only. Pairs on odd (reserved) hosts are dropped before anything is compared. Nothing is measured, graded or saved."""
+import sys, os, csv, hashlib, importlib.util as iu; s = sys.argv[1]; T = os.path.dirname(os.path.abspath(__file__)); H = os.path.dirname(T); sys.path.insert(0, H); a = sys.argv; sys.argv = a[:1]; import dv_measure as DM; sys.argv = a; import numpy as np, cv2
+sp = iu.spec_from_file_location('dv5', f'{T}/dv_ae6803b1.py'); v4 = iu.module_from_spec(sp); sp.loader.exec_module(v4); v5 = DM.dv
+pl = {r['win']: r['place'] for r in csv.DictReader(open('LABS/p4build/PLACES_P4.tsv'), delimiter='\t')}; even = lambda w: w in pl and int(hashlib.md5((pl[w] + 'V4FIT').encode()).hexdigest(), 16) % 2 == 0
+P = DM.Painter(s, f'{H}/dials/DIALS_{s}_v4ro1.json'); D = dict(P.Don); P.Don['Ro'] == 1 or sys.exit('dials')
+def run(M, d): i = M.install(P.pool, P.ink, P.px, P.X15, d); return i, [P.pair(k, j) for k in range(100000, 100030) for j in (0, 1)]
+def eq(x, y):
+    if isinstance(x, dict): return isinstance(y, dict) and x.keys() == y.keys() and all(eq(x[k], y[k]) for k in x)
+    if isinstance(x, (list, tuple)): return len(x) == len(y) and all(eq(p, q) for p, q in zip(x, y))
+    return np.array_equal(np.asarray(x), np.asarray(y)) if not (x is None or y is None) else x is y
+for nm, d in (('v4 dials', D), ('Ct 1', dict(D, Ct=1))):
+    (_, A), (_, B) = run(v4, d), run(v5, d); keep = [i for i, (x, y) in enumerate(zip(A, B)) if even(str(x['w'])) and even(str(y['w']))]; same = sum(eq(A[i], B[i]) for i in keep); print(f'{s} (a) {nm}: v6 = v5 in {same} of {len(keep)} pairs ({len(A[0])} fields, painted pixels in: {"ua" in A[0] and "ub" in A[0]}; {len(A) - len(keep)} pairs on odd / unlisted hosts dropped)', 'PASS' if same == len(keep) else 'FAIL', flush=True)
+i, Q = run(v5, dict(D, Ct=1, Nb=2)); q = [e for e in Q if even(str(e['w']))]; print(f'{s} (b) Ct 1 + Nb 2: {len(q)} pairs, letters painted', sum(int((np.asarray(e[u]).astype(int) != np.asarray(e['B']).astype(int)).any()) for e in q for u in ('ua', 'ub')), 'of', 2 * len(q), '| k finite', all(np.isfinite([e['dv']['ka'], e['dv']['kb']]).all() for e in q), '| pairs whose letter mask has more than one piece', sum(int(cv2.connectedComponents(np.asarray(e[u]).astype(np.uint8), connectivity=8)[0] > 2) for e in q for u in ('Ka', 'Kb')), 'of', 2 * len(q), '| components per class', i['class_components'], flush=True)
+print(s, '(c) the painter\'s own faint neighbour: chance per letter P_FE3 =', getattr(P.X15, 'P_FE3', 'missing'), '| MODE', P.X15.MODE, '| pairs with any (NB not empty)', sum(int(len(e['NB']) > 0) for e in q), 'of', len(q), flush=True)

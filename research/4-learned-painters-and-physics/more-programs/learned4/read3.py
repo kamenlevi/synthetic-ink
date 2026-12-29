@@ -1,0 +1,3 @@
+"""lab learned4 read3.py: see4f.read() without argus3 (READERWORK9.md, 22 Dec 13:29: argus3 is out). see4f's own table and rank, nothing changed. The filed rule asked for both halves; this is the first half only."""
+import sys; sys.argv = ['x', 'none']; L4 = 'LABS/learned4'; sys.path[:0] = [f'{L4}/code', 'LABS/match/code']; import numpy as np, see4f as S
+z = [np.load(S.OUT % k) for k in ('511', '512', '513')]; assert all(np.array_equal(v['idx'], z[0]['idx']) and len(v['idx']) == 80 for v in z); print('painted by', S.NAME, S.MD(f'{L4}/big/{S.NAME}.npz')); S.table(np.stack([S.rank(v['r']) for v in z]), z[0]['place'], 'readers 511 to 513, who also take shuffled bare papyrus for ink')

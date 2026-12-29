@@ -1,0 +1,10 @@
+""""""
+import sys, os, json, zipfile, shutil, glob; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import a3data as A
+K, B, INK, LIC = sys.argv[1:5]; assert not os.path.exists(K); os.makedirs(K); J = json.load(open(f'{INK}/INK.json')); assert A.md5f(LIC).startswith('983de6a7') and all(A.md5f(f'{INK}/{n}') == h for n, h in J['files'].items()) and A.md5f(f'{B}/SPLIT3.json') == J['split_md5']; F = json.load(open(f'{B}/FETCH_A3.json')); assert not any(x in json.dumps([{k: v for k, v in w.items() if k != 'md5'} for w in F['windows']]) for x in ('0211', '0841')) and {w['fold'] for w in json.load(open(f'{B}/A3_MANIFEST_V5.json'))['windows']} == {int(J['cell'][0])}
+for n in ('LABELS_A3.npz', 'UNPACKED_A3.json', 'A3_MANIFEST_V5.json', 'A3_STORES.json', 'SPLIT3.json', 'FETCH_A3.json', 'FOLDS.json'): shutil.copyfile(f'{B}/{n}', f'{K}/{n}')
+shutil.copyfile(LIC, f'{K}/LICENSE_villa.txt'); json.dump({'INK.json': A.md5f(f'{INK}/INK.json')}, open(f'{K}/INK_MD5.json', 'w'))
+with zipfile.ZipFile(f'{K}/INK.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=1) as z: [z.write(p, os.path.relpath(p, INK)) for p in sorted(glob.glob(f'{INK}/**/*', recursive=True)) if os.path.isfile(p)]
+OWN = ('a3data.py', 'items3.py', 'gate3.py', 'fake3.py', 'stem3.py', 'uselaw.py', 'main4.py')
+with zipfile.ZipFile(f'{K}/code3.bin', 'w', zipfile.ZIP_DEFLATED) as z:
+    for s, d in [(f'{A.S}/code/{f}', f'code/{f}') for f in A.PIN] + [(f'{A.CG}/{f}', f'code/cgen4/{f}') for f in ('CFG5.json', 'fetch5.py')] + [(f'{A.US}/unitscore.py', 'code/unitscore/unitscore.py')] + [(f'{H}/{f}', f'code/proxy4/{f}') for f in OWN]: z.writestr(zipfile.ZipInfo(d, (2026, 12, 16, 0, 0, 0)), open(s, 'rb').read())
+json.dump({f: A.md5f(f'{A.S}/code/{f}') for f in [*A.PIN, 'cgen4/fetch5.py', *(f'proxy4/{f}' for f in OWN)]}, open(f'{K}/CODE.json', 'w'), indent=1); json.dump({n: A.md5f(f'{K}/{n}') for n in sorted(os.listdir(K))}, open(f'{K}/MANIFEST.json', 'w'), indent=1); print('cell', J['cell'], '| MB', round(sum(os.path.getsize(f'{K}/{n}') for n in os.listdir(K)) / 1e6), '| MANIFEST', A.md5f(f'{K}/MANIFEST.json'))

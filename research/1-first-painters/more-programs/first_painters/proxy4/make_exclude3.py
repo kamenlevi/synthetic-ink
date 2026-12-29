@@ -1,0 +1,7 @@
+"""Candidate lists of excluded windows for split3.py (geometry only) -> data/proxy4/exclude/*.json. Which one counts is the judge's decision, not made here.
+NONE: empty. B86: the old windows outside TUNERS's split A that code/proxy3/mdg.py lines 38-40 compute (SPLIT_SURF.json 'B2', < 1 % against split A and the pool). B116: all windows_B of SPLIT_AB.json."""
+import sys, os, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import a3data as A; sys.path.insert(0, f'{A.S}/code/proxy3'); import fdata as f
+P = {f'{f.F}/data/SPLIT_SURF.json': 'c36635a486ecdf60665e65e42b3594f6', f'{f.F}/data/SPLIT_AB.json': '61f5a594cbd63d7ef92214c299147d58'}; assert all(A.md5f(p) == m for p, m in P.items())
+B2 = json.load(open(f'{f.F}/data/SPLIT_SURF.json'))['B2']; AB = json.load(open(f'{f.F}/data/SPLIT_AB.json')); L = f.leak(); B86 = [n for n in B2 if max(f.touch(L, n, AB['windows_A']), f.touch(L, n, f.POOL)) < .01]; D = f'{A.S}/data/proxy4/exclude'; row = lambda n: dict(win=n, sample={'0139': 'PHerc0139', '0814': 'PHerc0814', '00P2': 'PHerc0500P2'}[f.scroll(n)], seg=f.info(n)['seg'], y0=f.info(n)['y0'], x0=f.info(n)['x0'])
+for n, w, t in (('NONE', [], 'nothing excluded'), ('B86', B86, "TUNERS split B, the 86 of mdg.py"), ('B116', AB['windows_B'], 'TUNERS split B, the 116 of SPLIT_AB.json')): json.dump(dict(what=t, source_md5=list(P.values()), windows=[row(x) for x in sorted(w)]), open(f'{D}/{n}.json', 'w'), indent=0); print(n, len(w), A.md5f(f'{D}/{n}.json'))

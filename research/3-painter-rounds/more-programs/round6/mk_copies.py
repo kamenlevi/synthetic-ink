@@ -1,0 +1,3 @@
+"""mk_copies.py: the two files the painter lab's paint driver imports beside dv.py. dv_run.py = round 5's, byte for byte (it takes the dv.py that lies beside it); dv_measure.py = round 5's with one path changed: HERE = the folder it lies in, so a frozen folder imports its own dv.py."""
+import hashlib, os; H=os.path.dirname(os.path.abspath(__file__)); S='LABS/loop_r5'; md=lambda b: hashlib.md5(b).hexdigest()
+a=open(f'{S}/dv_run.py','rb').read(); open(f'{H}/dv_run.py','wb').write(a); b=open(f'{S}/dv_measure.py').read(); o="HERE = f'{LB}/loop_r5'"; assert b.count(o)==1; c=b.replace(o,"HERE = os.path.dirname(os.path.abspath(__file__))"); open(f'{H}/dv_measure.py','w').write(c); print('dv_run.py',md(a),'= round 5; dv_measure.py',md(c.encode()),'from',md(b.encode()))

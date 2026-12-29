@@ -1,0 +1,18 @@
+{
+ "about": "A thin film just inside the face, set on real ink of PHerc 0139. The recipe of the teaching tests on PHerc 0139.",
+ "settings": {
+  "mass": 10.0,
+  "depth": -1.0,
+  "soak": 0.3,
+  "vary": 0.5,
+  "grain": 4.0,
+  "cover": 0.25,
+  "ownb": [
+   1.25,
+   1.25,
+   1.4,
+   1.3
+  ],
+  "bind": 0.1
+ }
+}

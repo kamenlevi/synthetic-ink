@@ -1,0 +1,27 @@
+{
+ "about": "Half of the strokes a whole film, half cracked into plates; mass and thickness by lot; laid on the half-way face. Made after the tests; it has passed no filed test.",
+ "settings": {
+  "mass": 30.0,
+  "massrange": [
+   5,
+   100
+  ],
+  "vary": 0.0,
+  "grain": 4.0,
+  "plate": 25.0,
+  "crack": 1.5,
+  "lost": 0.35,
+  "pvar": 0.6,
+  "bind": 0.0,
+  "cover": 0.0,
+  "soak": 0.3,
+  "depth": -1.0,
+  "soakrange": [
+   0.15,
+   0.9
+  ],
+  "platep": 0.5,
+  "face": "halfway",
+  "shift": 0.5
+ }
+}

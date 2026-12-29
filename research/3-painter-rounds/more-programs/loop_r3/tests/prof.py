@@ -1,0 +1,2 @@
+import cProfile, pstats, sys; src = open('LABS/loop_r3/tests/stub.py').read().split("run('parent'")[0]; sys.argv = ['x', '0', '2']; exec(src)
+c = cProfile.Profile(); c.enable(); R, _ = run('r3host', dl('r3host'), 20); c.disable(); import hashlib; print('md5 of 20 pairs', hashlib.md5(b''.join(np.asarray(v).tobytes() for r in R for v in r[:5])).hexdigest()); pstats.Stats(c).sort_stats('tottime').print_stats(9)

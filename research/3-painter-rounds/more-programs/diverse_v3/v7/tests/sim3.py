@@ -1,0 +1,4 @@
+"""sim3.py SIDE N: as sim.py, for the finished candidates: v7wt, v7turn, and beside them v6apart with the turn off (not a candidate). Donor outlines only, filed real means."""
+import sys, os; H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); t = open(f'{H}/tests/sim.py').read(); i = t.index('SETS = ['); j = t.index('\n', i); spec = "dict(path=f'{H}/out/WEIGHTS_{s}.npz', md5=__import__('hashlib').md5(open(f'{H}/out/WEIGHTS_{s}.npz', 'rb').read()).hexdigest())"
+t = t[:i] + "SETS = [('v7wt', grp != '', dict(W=1)), ('v7turn', grp != '', dict(W=1, SR=0.)), ('v6apart, turn off', grp == 'old', dict(SR=0.))]" + t[j:]; a = "cs = np.cumsum(sh)"; assert t.count(a) == 1; t = t.replace(a, f"it, sh = dv.weigh(it, sh, ids, {spec}) if ch.get('W') else (it, sh); cs = np.cumsum(sh)")
+t = t.replace("H + '/../v6'); import numpy", "H); import numpy"); exec(compile(t, f'{H}/tests/sim.py', 'exec'))

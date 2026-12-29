@@ -1,0 +1,5 @@
+"""manifest_d1b.py: md5 of every program and input of final_up.py -> out/MANIFEST_D1B.txt (single files, checked by the program) and out/FOLDERS_D1B.txt (one line a stored lesson or feature file)"""
+import hashlib,glob,os; H='LABS/inkphysics'; os.chdir(H); md=lambda f:hashlib.md5(open(f,'rb').read()).hexdigest()
+with open('out/FOLDERS_D1B.txt','w') as o: [o.write(f'{md(f)} {f}\n') for d in ('big/HOST','big/HOST3','big/U','big/L_a') for f in sorted(glob.glob(f'{d}/*.npz'))]
+F=[f'code/{n}.py' for n in ('final_up','up_maps','feat_up','bench','feats','numnet','net','patch','ink','fineink','kernel','hosts','hosts3','net_lesson','net_lesson2','net_lesson3','strokes')]+[f'out/{n}' for n in ('UP_LIST.json','OPEN_WINDOWS.json','LOOK_a.npz','HOSTMEAN.npz','BARE92.json','SPEC2.json','INK_0139.json','INK_FILM_B.json','FOLDERS_D1B.txt')]+sorted(glob.glob('big/N/up_*.npy'))+sorted(glob.glob('big/N/net_*.pt'))
+open('out/MANIFEST_D1B.txt','w').write('\n'.join(f'{md(f)} {f}' for f in F)); print(len(F),'files',md('out/MANIFEST_D1B.txt'))

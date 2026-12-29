@@ -1,0 +1,12 @@
+"""face2.py: a face for crowded rolls. ink.face takes the end of the matter over ONE grey; where the next sheet touches, the gap never falls under that grey and the end found is the neighbour's. Here: the sheet's own peak (local maximum nearest to layer mid), the dip beside it on the written side (first local minimum that is at least 'drop' grey deeper), face = where the grey passes half-way between the two. No label, no fixed grey but air = at most 'thr' at half-way when the outside is open.
+  half(V, mid, reach, side, blur, drop) -> face, and how deep the dip is (nan / 0 where there is none within the stack: then the threshold's face is taken if it lies inside reach)"""
+import numpy as np; from scipy import ndimage as ndi
+def half(V,thr=78.,mid=7.5,reach=5,side=1,blur=(.5,2.,2.),drop=6.):
+    S=ndi.gaussian_filter(V.astype(np.float32),blur); L=len(V)
+    if side<0: S=S[::-1]; mid=L-1-mid
+    z=np.arange(L)[:,None,None]; up=np.concatenate([np.full((1,)+S.shape[1:],-1e9,np.float32),S[:-1]]); dn=np.concatenate([S[1:],np.full((1,)+S.shape[1:],-1e9,np.float32)]); pk=(S>=up)&(S>dn)&(S>thr-12); d=np.where(pk,np.abs(z-(mid-1.5))-.02*(S-thr),1e9); p=d.argmin(0); ok=d.min(0)<reach+1; P=np.take_along_axis(S,p[None],0)[0]
+    out=z>=p[None]; run=np.where(out,S,1e9); mn=np.minimum.accumulate(run,0); rise=out&(S>mn+3.); r=np.where(rise.any(0),rise.argmax(0),L); body=out&(z<=r[None]); lo=np.where(body,S,1e9); q=lo.argmin(0); D=lo.min(0); ok&=(P-D>=drop); h=(P+D)/2; below=(z>p[None])&(S<h[None]); c=np.where(below.any(0),below.argmax(0),L); ok&=c<L; c=np.clip(c,1,L-1); a=np.take_along_axis(S,(c-1)[None],0)[0]; b=np.take_along_axis(S,c[None],0)[0]; f=c-1+(a-h)/np.maximum(a-b,1e-3); f=np.where(ok&(V.min(0)>0),f,np.nan); return (f if side>0 else L-1-f),np.where(ok,P-D,0)
+def smooth(f,s):
+    ok=np.isfinite(f); w=ndi.gaussian_filter(ok*1.,s); return np.where(w>.15,ndi.gaussian_filter(np.where(ok,f,0),s)/np.maximum(w,1e-3),np.nan)
+if __name__=='__main__':
+    V=np.full((17,64,64),45.); V[3:9]=115; V[:,:,32:][10:16]=115; V[:,:,32:][9]=100; S=ndi.gaussian_filter1d(V,.9,axis=0).astype(np.uint8); import ink; f,_=half(S); g=ink.face(S); print('open side: half',np.nanmean(f[:,4:26]).round(2),'threshold',np.nanmean(g[:,4:26]).round(2),'(true end 8.5)'); print('next sheet touching: half',np.nanmean(f[:,38:60]).round(2),'found on',np.isfinite(f[:,38:60]).mean().round(2),'; threshold',np.nanmean(g[:,38:60]).round(2),'(true end 8.5)')

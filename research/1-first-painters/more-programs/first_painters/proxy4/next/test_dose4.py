@@ -1,0 +1,8 @@
+""""""
+import json, os, sys; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import numpy as np, dose4 as T, cutter as C; G, A = T.G, T.A; pack, split, root, c = sys.argv[1:5]; nb = int(sys.argv[5]); cg5, px, a2, run = A.frozen(); D, TU, W, src, ink = G.world(pack, px, a2, c, split, root, json.load(open(split)), T.SEEDS[c][0]); z = T.scroll_of(pack); t = open(f'{H}/where_ink.py').read(); g = dict(__file__=f'{H}/where_ink.py'); sys.argv = ['x', pack, split, root]; exec(t[:t.index('T = {}')], g); X = {}
+print(c, 'scrolls of the windows', {z[w] for w in W}, len(W), 'windows | items by class', [len(b) for b in ink.plain_by], '| hosts', len({ink.w[i] for b in ink.plain_by for i in b}))
+for arm in 'LH':
+    p = G.pool(arm, a2, px, D, TU, W, 5, ink, src); L = []
+    for j in range(800): r = np.random.default_rng([4, j]); i, e, k, f = ink.use(r, False, px.CMIX); L.append((i, ink.level(i, e)))
+    v = np.array([x[1] for x in L]); q = [p.one(np.random.default_rng([8, j])) for j in range(40)]; X[arm] = ([x[0] for x in L], q, p.at(2)); Y = [np.concatenate([np.asarray(p.at(b)[1])[:8] for b in range(h, h + nb)]) for h in (0, nb)]; print(f'  {arm}: asked {T.DOSE[arm]:.3f}, arrives mean {v.mean():.3f}, middle {np.median(v):.3f}, 10-90 % {np.percentile(v, 10):.3f} to {np.percentile(v, 90):.3f} | crops from {({z[x[3][0]] for x in q})} | place alone reads {g["inside"](g["pmap"](Y[0]), Y[1]):.3f}', flush=True)
+print('  L and H: same letters', X['L'][0] == X['H'][0], '| same labels and papyrus', all(np.array_equal(x[1], y[1]) and np.array_equal(x[2], y[2]) for x, y in zip(X['L'][1], X['H'][1])), '| same blank crops', np.array_equal(X['L'][2][0][8:], X['H'][2][0][8:]))

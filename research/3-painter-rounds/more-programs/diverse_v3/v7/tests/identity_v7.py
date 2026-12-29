@@ -1,0 +1,16 @@
+"""identity_v7.py SIDE: ONE build, painters installed in turn. (a) v7's dv.py with its new dials OFF = v6's dv.py 0be2a796, bitwise, on SPENT draws k 100000-100029, with v4's dials and with v6apart's: every array of the logged pair, painted pixels (ua, ub) included. (b) each v7 candidate runs: counts only (letters painted, added donors drawn, strength finite). Pairs on odd (reserved) hosts are dropped before anything is compared. Nothing is measured, graded or saved."""
+import sys, os, csv, json, hashlib, importlib.util as iu; s = sys.argv[1]; T = os.path.dirname(os.path.abspath(__file__)); H = os.path.dirname(T); sys.path.insert(0, H); a = sys.argv; sys.argv = a[:1]; import dv_measure as DM; sys.argv = a; import numpy as np
+hashlib.md5(open(f'{T}/dv_0be2a796.py', 'rb').read()).hexdigest().startswith('0be2a796') or sys.exit('v6 dv md5'); sp = iu.spec_from_file_location('dv6', f'{T}/dv_0be2a796.py'); v6 = iu.module_from_spec(sp); sp.loader.exec_module(v6); v7 = DM.dv; os.path.dirname(os.path.abspath(v7.__file__)) == H or sys.exit('wrong dv.py')
+pl = {r['win']: r['place'] for r in csv.DictReader(open('LABS/p4build/PLACES_P4.tsv'), delimiter='\t')}; even = lambda w: w in pl and int(hashlib.md5((pl[w] + 'V4FIT').encode()).hexdigest(), 16) % 2 == 0
+P = DM.Painter(s, f'{H}/dials/DIALS_{s}_v4ro1.json'); D = dict(P.Don); D['Ro'] == 1 or sys.exit('dials')
+def run(M, d): i = M.install(P.pool, P.ink, P.px, P.X15, d); return i, [P.pair(k, j) for k in range(100000, 100030) for j in (0, 1)]
+def eq(x, y):
+    if isinstance(x, dict): return isinstance(y, dict) and x.keys() == y.keys() and all(eq(x[k], y[k]) for k in x)
+    if isinstance(x, (list, tuple)): return len(x) == len(y) and all(eq(p, q) for p, q in zip(x, y))
+    return np.array_equal(np.asarray(x), np.asarray(y)) if not (x is None or y is None) else x is y
+for nm, d in (('v4ro1 dials', D), ('v6apart dials', dict(D, Ct=1, Nb=2))):
+    (_, A), (_, B) = run(v6, {k: v for k, v in d.items() if k in v6.OFF}), run(v7, d); keep = [i for i, (x, y) in enumerate(zip(A, B)) if even(str(x['w'])) and even(str(y['w']))]; moved = sum(str(x['w']) != str(y['w']) or tuple(x['tyx']) != tuple(y['tyx']) for x, y in zip(A, B)); same = sum(eq(A[i], B[i]) for i in keep); print(f'{s} (a) {nm}: v7 = v6 in {same} of {len(keep)} pairs ({len(A[0])} fields, painted pixels in: {"ua" in A[0] and "ub" in A[0]}; {len(A) - len(keep)} pairs on odd / unlisted hosts dropped)', f'| host or tile differs in {moved} of all {len(A)} pairs', 'PASS' if same == len(keep) > 0 and moved == 0 else 'FAIL', flush=True)
+for nm in sys.argv[2].split(','):
+    J = json.load(open(f'{H}/dials/DIALS_{s}_{nm}.json')); J['side'] == s or sys.exit('side'); i, Q = run(v7, dict(v7.OFF, **J['dials'])); q = [e for e in Q if even(str(e['w']))]; it = [int(e['dv'][u]) for e in q for u in ('ia', 'jb')]
+    ok = all(np.isfinite([e['dv']['ka'], e['dv']['kb']]).all() for e in q) and all((np.asarray(e[u]).astype(int) != np.asarray(e['B']).astype(int)).any() for e in q for u in ('ua', 'ub') if e['s' if u == 'ua' else 'sb'] >= 0)
+    print(f'{s} (b) {nm}: {len(q)} pairs, {len(it)} letters, from added donors {sum(x >= len(P.ink.lab) for x in it)}, no surface {sum(e[u] < 0 for e in q for u in ("s", "sb"))}; donor letters per class {i["class_components"]}', 'RUNS' if ok else 'BROKEN', flush=True)

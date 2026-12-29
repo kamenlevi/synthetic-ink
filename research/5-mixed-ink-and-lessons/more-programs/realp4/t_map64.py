@@ -1,0 +1,9 @@
+"""t_map64.py: score_real64.py's map maker on the rehearsal's throw-away weights (two steps of training), 2 windows, no letter opened. Only the checks on step count and list are lifted."""
+import sys, json, os, shutil, numpy as np; sys.path.insert(0, 'LABS/realp4/code'); import score_real64 as Z
+o = 'DISK/prizes_renders/REALP4/dry_real64/pod_out/out'; h = 'DISK/prizes_renders/REALP4/dry_home64'; shutil.rmtree(h, ignore_errors=True); r = Z.record; Z.record = lambda j, a, s: r({**j, 'steps': 19200}, a, s); Z.LIST = json.load(open(o + '/FETCHED_P4.json'))['list']; Z.folder = lambda *a: o; Z.HOME = h
+Z.cmd_map('P16', '512', '0814', '105', '60'); W = Z.readers(o); m = np.load(h + '/SEEN__P16__s512__0814.npy', mmap_mode='r'); b = np.load(h + '/BUILT__P16__s512__0814.npy', mmap_mode='r'); print('answers in window 105:', int(np.isfinite(m[0]).sum()), 'px; repaired against as built, middle change of a log-odds', float(np.nanmedian(np.asarray(m[0], np.float32) - np.asarray(b[0], np.float32))), m.shape)
+try: Z.mine(h, 'P16', 512, '0814', W['P16', 512], Z.windows(Z.key(), '0814')); print('WRONG: an incomplete map was taken')
+except SystemExit as e: print('two windows only:', e)
+import fastcpu, torch, seen576 as F; fastcpu.off(); SN, px, a2, _ = F.ready(); net = px.build_net(a2.NETS['HS']); net.load_state_dict(torch.load(o + '/T3__P16__0B__s512.pt', map_location='cpu', weights_only=True)); net.eval(); st = json.load(open(F.E.LK + '/INDEX.json'))['stats']
+for j, i in enumerate((105, 60)): q = F.tiles(net, torch, SN, np.load(F.E.LK + f'/w{i:03d}.npy'), st[i], np.isfinite(m[j])); print('window', i, 'old way against fast, largest gap of a chance of ink, repaired / as built:', *[f'{np.nanmax(np.abs(F.sig(np.nan_to_num(x.astype(np.float16))) - F.sig(np.nan_to_num(np.asarray(y))))):.1e}' for x, y in ((q[1], m[j]), (q[0], b[j]))], flush=True)
+import resource; print(f'peak {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9:.2f} GB'); shutil.rmtree(h)

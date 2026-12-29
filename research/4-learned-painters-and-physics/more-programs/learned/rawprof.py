@@ -1,0 +1,7 @@
+"""training letters only: mean letter minus bare per layer (IQR units and grey), by fold; report-only diagnosis, no guard"""
+import os, sys, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from prep import sdist
+B = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/big'; s = sys.argv[1]; X = np.load(f'{B}/X_{s}.npy', mmap_mode='r'); M = np.load(f'{B}/M_{s}.npz'); K, st, pl = M['K'], M['st'], M['place']; n = len(K); p = np.zeros((n, 3, 17)); r = np.zeros((n, 3, 17))
+for i in range(n):
+    x = X[i]; p[i] = x[:, :, K[i]].mean(2); sd = sdist(K[i]); q = (sd >= 14) & (sd <= 24) & ~M['hide'][i].any(0); r[i] = x[:, :, q].mean(2) if q.sum() > 50 else np.nan
+d = p[:, 0] - p[:, 1:].mean(1); u = np.unique(pl, return_inverse=True)[1]; g = np.random.default_rng(1); ix = [np.flatnonzero(u == a) for a in range(u.max() + 1)]; b = np.stack([d[np.concatenate([ix[a] for a in g.integers(0, len(ix), len(ix))])].mean(0) for _ in range(500)])
+f = lambda v: ' '.join(f'{a:+.2f}' for a in v); print('IQR grey, median', np.median(st[:, 1])); print('letter-bare grey ', f(d.mean(0))); print('se (places)      ', f(b.std(0))); print('bare1-bare2      ', f((p[:, 1] - p[:, 2]).mean(0))); print('ring: letter-bare', f(np.nanmean(r[:, 0] - r[:, 1:].mean(1), 0))); print('letter-own ring  ', f(np.nanmean(p[:, 0] - r[:, 0], 0))); print('bare-own ring    ', f(np.nanmean(p[:, 1] - r[:, 1], 0))); print('mean level bare  ', f(p[:, 1].mean(0)))

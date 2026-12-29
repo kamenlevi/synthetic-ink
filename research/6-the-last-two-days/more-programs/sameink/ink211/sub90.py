@@ -1,0 +1,2 @@
+"""sub90.py FROM TO N SEED : N windows by lot out of a packed food, nothing else changed (so every food has the same number)"""
+import sys,numpy as np; R='LABS/sameink/run/'; a,b,n,s=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]); z=np.load(f'{R}R211_{a}.npz'); N=len(z['x']); i=np.sort(np.random.default_rng(s).choice(N,min(n,N),False)); np.savez(f'{R}R211_{b}.npz',**{k:z[k][i] for k in z.files}); print(b,len(i),'of',N,'windows | ink',round(float((z['y'][i]==1).mean()),3),'bare',round(float((z['y'][i]==0).mean()),3),'| pieces',len(set(z['piece'][i])))

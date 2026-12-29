@@ -1,0 +1,13 @@
+"""test_aug.py (lab copy): the picture changes, on made-up crops, a few seconds"""
+import os, sys, time; os.environ['OMP_NUM_THREADS'] = '1'; sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import numpy as np, cv2, copyw_v5 as B; cv2.setNumThreads(1); ok = []
+def tell(t, c): ok.append(bool(c)); print('PASS' if c else 'FAIL', t, flush=True)
+T = 128; yy, xx = np.mgrid[:T, :T]; ink = ((yy // 12 + xx // 20) % 3 == 0); r = np.random.default_rng(0); v = np.stack([np.clip(90 + 70 * ink * (abs(z - 8) < 4) + r.normal(0, 4, (T, T)), 1, 255) for z in range(16)]).astype(np.uint8); v[:, 60:80, 30:44] = 0; l = np.where((v == 0).all(0), 255, ink).astype(np.uint8); n = (l == 0) & (xx > 70)
+t = time.time(); O = [B.Change.go(v, l, n, (7, k, 0)) for k in range(60)]; t = (time.time() - t) / 60; tell(f'{t * 1e3:.0f} ms a crop', t < .3)
+q = B.Change.go(v, l, n, (7, 3, 0)); tell('the same seed gives the same crop, another seed another', all(np.array_equal(a, b) for a, b in zip(q, O[3])) and not np.array_equal(O[3][0], O[4][0]))
+inner = np.s_[16:112, 16:112]; tell('the taught field never reaches outside the crop (unknown only where papyrus was closed)', all(((a[1] == 255) == (a[0] == 0).all(0))[inner].all() for a in O))
+def fit(X, L): m = X[8].astype(float); return m[L == 1].mean() - m[L == 0].mean()
+f = [fit(a[0], a[1]) for a in O]; tell(f'the label goes with the ink: contrast {min(f):.0f} to {max(f):.0f}, 70 before', min(f) > 35); moved = [k for k, a in enumerate(O) if not np.array_equal(a[1], l)]; g = [fit(O[k][0], l) for k in moved]; tell(f'   planted fault: the label left behind in the {len(moved)} turned ones: worst contrast {min(g):.0f}: seen', len(moved) > 15 and min(g) < 25)
+tell(f'half of the crops turned a little ({len(moved)} of 60); shapes and kinds kept', 18 <= len(moved) <= 42 and all(a[0].dtype == np.uint8 and a[0].shape == v.shape and set(np.unique(a[1])) <= {0, 1, 255} and a[2].dtype == bool for a in O))
+full = np.maximum(v, 60); lab = np.where(ink, 1, 0).astype(np.uint8); dark = lambda M: max(float((M.Change.go(full, lab, n, (7, k, 0))[0] == 0).all(0).mean()) for k in range(60)); tell(f'papyrus open everywhere stays open: at most {dark(B):.3f} of a changed crop is black', dark(B) == 0); import copyw_v4 as OLD; tell(f'   planted fault: the old edge paints up to {dark(OLD):.3f} of a crop black: seen', dark(OLD) > .01)
+z, y = r.normal(size=4000), r.random(4000) < .3; b, i = z[~y], z[y] + 1; slow = (i[:, None] > b[None]).mean(); tell(f'rank {B.rank(b, i):.5f} as counted pair by pair', abs(B.rank(b, i) - slow) < 1e-9)
+print('TEST', sum(ok), 'of', len(ok))

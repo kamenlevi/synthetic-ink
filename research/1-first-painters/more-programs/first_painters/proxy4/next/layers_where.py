@@ -1,0 +1,15 @@
+"""Where in depth do real inked places differ from bare papyrus? TUNE letters, diagnosis only. Per pair of neighbouring layers: correlation inside the outline; per layer: log variance and skew inside the outline; each minus the SAME number in the ring beside (N, at least 8 px off, no ink), real crop minus bare spot (difference of differences). If ink does it, the difference sits at the ink's depth. Planted control: bare spot + painter v2's flat ink, and + ink with the raw painter's texture at v2's strength.
+"""
+import os, sys; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import numpy as np, kit3 as K, cv2
+def one(x):
+    z = dict(np.load(f"{K._G['d']}/{x['f']}")); k, N, Nh, M, w = z['K'], z['N'], z['Nh'], z['M'], K._G['q'][0]; n = lambda X, t: (X.astype(np.float32) - np.float32(t[0])) / np.float32(t[1])
+    def num(X, m): v = X[:, m]; c = v - v.mean(1, keepdims=True); s = np.sqrt((c ** 2).mean(1)); return np.concatenate([(c[1:] * c[:-1]).mean(1) / (s[1:] * s[:-1]), 2 * np.log(s), (c ** 3).mean(1) / s ** 3])
+    d = lambda X, t, r: (lambda Y: num(Y, k) - num(Y, r))(n(X, t)); E = K.paint(z, x, []); D = np.zeros_like(E); D[:, M] = z['D'] / 128.; f = float(w @ E[:, k].mean(1)) / max(float(w @ D[:, k].mean(1)), 1e-2 * z['st'][1][1]); tx = D * np.float32(np.clip(f, 0, 12)); P = lambda e: K.crop(z['B'], M, e[:, M]); s = z['st']; return d(z['V'], s[0], N), d(z['B'], s[1], Nh), d(P(E), s[1], Nh), d(P(tx), s[1], Nh), n(z['V'], s[0])[:, k].mean(1) - n(z['V'], s[0])[:, N].mean(1)
+if __name__ == '__main__':
+    from multiprocessing import Pool; d = sys.argv[1]; part = sys.argv[2] if len(sys.argv) > 2 else 'TUNE'; T = K.load(d, part); J = T['J']
+    with Pool(4, K.init, (d, [])) as p: O = p.map(one, J, chunksize=8)
+    A = [np.array([o[i] for o in O]) for i in range(5)]; u, h = np.unique([x['place'] for x in J], return_inverse=True); W = K.Q1.weights(np.array([x['cls'] for x in J]), h, len(u)); w = K.Q1.lean(np.load(f'{d}/unit.npy'))[0]
+    f = lambda a: (lambda v: ' '.join(f"{c[0]:+.3f}{'*' if c[1] > 0 or c[2] < 0 else ' '}" for c in [(v[0, j], *np.percentile(v[1:, j], [2.5, 97.5])) for j in range(v.shape[1])]))(W @ a)
+    print(part, len(J), 'letters. layer 0..16. ink weight   ', ' '.join(f'{q:+.3f} ' for q in w)); print('real ink, mean in depth              ', f(A[4])); B = A[1]
+    for nm, s in (('neighbour correlation (pair j, j+1)', slice(0, 16)), ('log variance', slice(16, 33)), ('skew', slice(33, 50))):
+        print(nm); [print(f'   {q:34s}', f(a[:, s] - B[:, s])) for q, a in (('real - bare', A[0]), ('planted flat ink - bare', A[2]), ('planted textured ink - bare', A[3]))]; y = W @ (A[0] - B)[:, s]; ww = np.abs(w) if y.shape[1] == 17 else (np.abs(w[1:]) + np.abs(w[:-1])) / 2; hi = ww >= np.sort(ww)[-5]; t = y[:, hi].mean(1) - y[:, ~hi].mean(1); print(f'   at the ink\'s 5 strongest layers minus the others: {t[0]:+.4f} [{np.percentile(t[1:], 2.5):+.4f}, {np.percentile(t[1:], 97.5):+.4f}] | all layers: {y[0].mean():+.4f} [{np.percentile(y[1:].mean(1), 2.5):+.4f}, {np.percentile(y[1:].mean(1), 97.5):+.4f}]')

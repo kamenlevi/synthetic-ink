@@ -1,0 +1,13 @@
+"""mk_tsv6.py FOLDER: the painter lab's candidate list for one round 6 folder, from its locked version files and its own checks. Stops if a check hasn't passed or a file has changed."""
+import sys, os, json, hashlib
+H = os.path.dirname(os.path.abspath(__file__)); md = lambda f: hashlib.md5(open(f, 'rb').read()).hexdigest(); F = os.path.realpath(sys.argv[1]); n = os.path.basename(F); W = dict(r6parent='the parent paint, new batch seed', r6whole='a painted crop is filled like a real one, papyrus round the strokes labelled bare (whole)', r6bare='the same filled crop beside the same papyrus unpainted, blank labels exactly at the ink px (whole, bare2)', r6mix="each crop's ink between Paris 4's look and 0139's (Ci); NOT TESTED ON A SCAN LIKE 0211'S", r6both="whole + mix; NOT TESTED ON A SCAN LIKE 0211'S")
+O = dict(on_r5page=('r6bare', 'r6whole'), on_r5ink=('r6whole', 'r6mix', 'r6both'), on_pageblank=('r6whole', 'r6bare'))[n]; logs = [f'{H}/logs/lite_{n}_{s}_rows.log' for s in 'AB']; pres = [f'{H}/logs/present6_{n}_{s}.log' for s in 'AB']
+for s, f in zip('AB', logs): open(f).read().rstrip().split('\n')[-1].startswith(f'{s} DONE ALL PASS') or sys.exit(f'{f}: not all passed')
+for s, f in zip('AB', pres): open(f).read().rstrip().split('\n')[-1].startswith(f'{s} DONE ALL PASS') or sys.exit(f'{f}: paint in every letter not shown')
+for f in logs + pres: os.path.getmtime(f) > os.path.getmtime(f'{F}/BASE.json') or sys.exit(f'{f} is older than the folder')
+L = ['\t'.join('name round parent change version version_md5 identity paint k0 k1'.split())]
+for r in ('r6parent',) + O:
+    f = f'{F}/VERSION_{r}.json'; V = json.load(open(f)); (V['name'] == r and md(V['dir'] + '/dv.py') == V['dv_md5'] and all(md(V['dials'][s]) == V['dials_md5'][s] for s in 'AB') and not os.access(f, os.W_OK)) or sys.exit(f'{f}: changed, or the folder is not locked'); L.append('\t'.join([r, 'r6', {'on_r5page': 'r5page', 'on_r5ink': 'r5ink', 'on_pageblank': 'r5page + r5blank labels'}[n] if r == 'r6parent' else 'r6parent', W[r], f, md(f), ';'.join(logs), f'{H}/crops6_lite.py', '925000', '926200']))
+if True:          # every folder: the judge 04:23:35: r5parent again, unranked, or nothing is promoted; round 5's own files, its T0 is clean
+    f = 'LABS/loop_r5/VERSION_r5parent.json'; md(f) == '7d6427206c12123bf14cfa9c22321bca' or sys.exit('r5parent has changed'); L.append('\t'.join(['r5parent', 'r6', '-', "UNRANKED, new batch seed: a row replaces today's painter only if it also beats this one (the judge 04:23:35)", f, md(f), 'T0 clean in round 5 (the painter lab 04:16:13)', '-', '900000', '901200']))
+o = f'{H}/CANDIDATES_R6_{n}.tsv'; open(o, 'w').write('\n'.join(L) + '\n'); print(o, md(o), len(L) - 1, 'rows')

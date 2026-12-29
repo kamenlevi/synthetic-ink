@@ -1,0 +1,13 @@
+"""lists25.py : THE MADE STROKES THAT TEACH THE JUDGE OF the test page, for lab ane's inner door (FINAL net, PHerc 0139). No label is opened; every stroke lies on one of the five windings the final net never met (23, 34, 47, 51, 53), lab mark's seams on never-met windings too (23, 34, 37, 49, 53).
+From the test page's stored pack (40 places on 20 windows): untouched, INK (the frozen plates), and four papyri without ink at the very same places: none (the plates, no matter added), torn (the plates torn out), even (the whole stroke made even), cracks (cracknet120's cracks, no matter added). From big/CARD/IN.npz: lab mark's 36 seams and the same 36 places untouched.
+-> big/LAY/IN_LESSON25.npz: v [N,16,128,128] uint8, scroll, what, place, wind, on [N,36] (cells of 16 px of the inner 96 that lie in the stroke; for the untouched: where the stroke would lie)"""
+import sys,json,hashlib; sys.path.insert(0,'LABS/inkphysics/code'); import os; os.chdir('LABS/inkphysics'); import numpy as np,choose10 as C0; H='LABS/inkphysics'
+WHAT={-1:'untouched',0:'ink',6:'none',14:'torn',15:'even',10:'cracks'}; k=np.load(f'{H}/big/S21_AT.npz')['k']; q_=np.flatnonzero(np.isin(k[:,3],list(WHAT))); v=np.load(f'{H}/big/S21_PACK.npz')['v'][q_]; k=k[q_]; L=json.load(open(f'{H}/out/S21_FINAL.json')); Ms,_,_=C0.outlines(); V=[];W=[];P=[];D=[];O=[]
+for x in range(len(k)):
+    n,e,o,a=(int(c) for c in k[x])
+    if a in WHAT: V.append(v[x]); W.append(WHAT[a]); P.append(n); D.append(int(L[e][7])); O.append(Ms[o][32:128,32:128].reshape(6,16,6,16).mean((1,3)).ravel()>.9)
+z=np.load(f'{H}/big/CARD/IN.npz'); nm,g=z['name'],z['grp']; WD=json.load(open(f'{H}/out/WIND.json')); s=np.flatnonzero(nm=='seam'); tw={int(g[i]):i for i in np.flatnonzero((nm=='mbare')&(z['kind']=='mark'))}; import bench as BE; BE.wind=lambda q:WD[q]; import judge2 as J2; vz=z['v']          # only lab mark's list of places is taken from there, no numbers of any net
+for i in s:
+    w=int(J2.LK[int(g[i])]['wind'])
+    for j,t in ((i,'seam'),(tw[int(g[i])],'untouched')): V.append(vz[j][:16].copy()); W.append(t); P.append(1000+int(g[i])); D.append(w); O.append(z['cells'][i]==1)
+T=set(json.load(open(f'{H}/out/TAUGHT_0139.json'))['taught']); assert not set(D)&T,'a winding the final net was taught'; f=f'{H}/big/LAY/IN_LESSON25.npz'; np.savez(f,v=np.array(V,np.uint8),scroll=np.array(['PHerc 0139']*len(V)),what=np.array(W),place=np.array(P),wind=np.array(D),on=np.array(O)); q=lambda a:dict(zip(*[c.tolist() for c in np.unique(a,return_counts=True)])); print(len(V),'crops',q(W),'windings',q(D),'cells in a stroke, middle',int(np.median(np.sum(O,1))),'strokes under 3 cells',int((np.sum(O,1)<3).sum()),'md5',hashlib.md5(open(f,'rb').read()).hexdigest())

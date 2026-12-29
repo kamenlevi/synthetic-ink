@@ -1,0 +1,8 @@
+"""Plan 2: the 15,360 NEW crops of each cell = items4L.py's 20,480 minus the 5,120 already painted (REPAINT.md), with noise seeds nobody has used. Positions only.
+Why: items4.py numbers its seeds after sorting, so the same place has another seed in the longer list, and a new crop could get the noise of a painted one. Here painted crops keep their seeds (SEED0 + 1e6 cell + 0..5,119) and new ones get + 5,120..20,479.
+"""
+import os, sys, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import numpy as np, a3data as A, items3, items4
+G, c = sys.argv[1:3]; ci = A.CELLS.index(c); a, b = (np.load(f'{G}/{d}/ITEMS3_{c}.npz') for d in ('v2rule', 'v2rule_20480')); X, Y = a['items'], b['items']; q = np.array(items3.QUOTA[5120]); Q = np.array([9216, 7168, 4096]); old = Y[:, 1] < q[Y[:, 0]]; s = lambda I: I[np.lexsort((I[:, 1], I[:, 0]))]
+assert A.md5f(f'{G}/v2rule/ITEMS3_{c}.npz').startswith(dict(zip(A.CELLS, ('b73cd960', '20ef670e', 'f82b2ce6', '1b04424d')))[c]), 'REFUSED: not the painted list'; assert len(Y) == 20480 and (np.bincount(Y[:, 0]) == Q).all() and (s(Y[old]) == s(X)).all(), 'the painted crops are not the first part of the longer list'
+N = Y[~old]; seeds = (items4.SEED0 + 1_000_000 * ci + 5120 + np.arange(len(N))).astype(np.int64); assert len(N) == 15360 and not set(seeds.tolist()) & set(a['seeds'].tolist()) and (np.bincount(N[:, 0]) == Q - q).all()
+o = f'{G}/v2rule_new15360'; os.makedirs(o, exist_ok=True); f = f'{o}/ITEMS3_{c}.npz'; assert not os.path.exists(f); np.savez_compressed(f, items=N, seeds=seeds, family='v5-plain', rule='v2 spot rule', cols=a['cols']); print(c, len(N), 'new crops, seeds unused so far', A.md5f(f))
