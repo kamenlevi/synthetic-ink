@@ -11,6 +11,27 @@ A network that looks for ink in a rolled-up scroll learns from ink that somebody
 
 *Calculated ink: one piece of papyrus, one outline, six inks. Top: bare. Middle: with ink. Bottom: what the ink changed. Like most real ink in these scans it is hard to see by eye.*
 
+## In plain words
+
+**The problem.** The Herculaneum scrolls were burnt in 79 AD and can't be opened. Computers look for the ink in scans of them. They learn that from ink that somebody has already marked, and there is very little of it.
+
+**The idea.** Make more ink ourselves. We put strokes into scans of real bare papyrus, so a computer has more to learn from, and we know exactly where every stroke is.
+
+**What we did, 13 to 29 December 2026**
+
+- We built two tools that anybody can run. One makes new ink. The other moves real ink to other papyrus.
+- We ran 221 tests and wrote all of them down, the failed ones too.
+- We put 2,816 ready-made examples online, and a network that learned from made ink.
+
+**What the tests show**
+
+- **Made ink can teach.** Small networks that had only seen our made ink learned to spot real ink a little better than by guessing.
+- **Real ink teaches better.** In the same test, 90 real strokes did clearly more than our made ink.
+- **It has to look like the ink of that scroll.** Made ink with the look of the scroll's own ink taught better than our older kind. A look taken from another scroll didn't help.
+- **It hasn't made a strong network better.** The network that won the First Letters prize hardly sees our new ink, and training it further with made ink didn't make it a better reader.
+
+**Our verdict: it might help, but we aren't sure.** Today made ink can't replace real ink. Small networks did learn from it, so with more time and work it could become useful. We haven't proved that. The next step would be ink that looks more like real ink to a strong network.
+
 ## What we found
 
 | What holds | And its limit |
